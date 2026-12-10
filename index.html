@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Diabète Péri-Opératoire</title>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3BB0P5ZVS9"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+
+gtag('config', 'G-3BB0P5ZVS9');
+</script>
+
+<meta name="description" content="Recommandations péri-opératoires des traitements du diabète">
+
+<link rel="manifest" href="manifest.webmanifest">
+
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
+
+<meta name="theme-color" content="#005EB8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Diabète PO">
+ 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial,Helvetica,sans-serif;
+background:#f2f4f7;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+h1{
+color:#005eb8;
+margin-bottom:25px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin-top:12px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:10px;
+margin-top:5px;
+border:1px solid #ccc;
+border-radius:6px;
+box-sizing:border-box;
+}
+
+button{
+background:#005eb8;
+color:white;
+border:none;
+padding:12px 18px;
+border-radius:6px;
+cursor:pointer;
+margin-top:15px;
+margin-right:10px;
+}
+
+button:hover{
+background:#00448c;
+}
+
+.traitement-row{
+display:flex;
+gap:10px;
+margin-bottom:10px;
+}
+
+.traitement-row input{
+flex:1;
+}
+
+.resultat{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+margin-top:20px;
+}
+
+.alert{
+background:#fff3cd;
+border-left:5px solid #ffc107;
+padding:10px;
+margin:10px 0;
+}
+
+.success{
+background:#e8f5e9;
+border-left:5px solid #28a745;
+padding:10px;
+margin:10px 0;
+}
+
+ul{
+margin-top:5px;
+}
+
+.print-zone{
+padding:15px;
+}
+
+.section-title{
+color:#005eb8;
+font-size:20px;
+margin-top:20px;
+}
+
+.checkbox-group{
+margin-top:10px;
+}
+
+.checkbox-group label{
+font-weight:normal;
+display:block;
+margin-top:5px;
+}
+
+.footer{
+margin-top:30px;
+font-size:12px;
+color:#666;
+}
+
+.checkbox-group label{
+display:flex;
+align-items:center;
+gap:10px;
+font-weight:normal;
+}
+
+.checkbox-group input[type="checkbox"]{
+width:auto;
+margin:0;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Recommandations Diabète Péri-Opératoire</h1>
+
+<div class="card">
+
+<label>Type de diabète</label>
+
+<select id="typeDiabete">
+<option value="DT1">DT1</option>
+<option value="DT2" selected>DT2</option>
+</select>
+
+<label>HbA1c (%) - Facultatif</label>
+
+<input
+type="number"
+step="0.1"
+id="hba1c"
+placeholder="Ex : 7.2"
+/>
+
+<label>Nombre de repas jeûnés</label>
+
+<select id="intervention">
+<option>1 repas jeûné ou moins</option>
+<option>2 repas jeûnés ou plus</option>
+</select>
+
+<div class="checkbox-group">
+
+<label>
+<input type="checkbox" id="pompeInsuline">
+ Pompe à insuline
+</label>
+
+</div>
+
+<h2>Traitements</h2>
+
+<div id="traitementsContainer">
+
+<div class="traitement-row">
+<input
+type="text"
+class="traitement"
+list="listeMedicaments"
+placeholder="Ex : Ozempic, Jardiance, Metformine"
+/>
+</div>
+
+</div>
+
+<button onclick="ajouterTraitement()">
++ Ajouter un traitement
+</button>
+
+<br>
+
+<button onclick="genererRecommandations()">
+Générer les recommandations
+</button>
+
+<button onclick="exportPDF()">
+Exporter PDF
+</button>
+
+</div>
+
+<div
+id="resultat"
+class="resultat"
+style="display:none;">
+</div>
+
+</div>
+
+<script>
+
+/* ==========================
+   BASE MEDICAMENTEUSE
+   ========================== */
+
+const medicaments = {
+
+"OZEMPIC":{
+classe:"GLP1",
+recommandations:[
+"Ne pas arrêter le traitement",
+"Ne pas prolonger le jeûne",
+"Rechercher une gastroparésie",
+"Échographie gastrique recommandée",
+"ISR si échographie impossible"
+],
+alertes:[
+"Risque de gastroparésie"
+]
+},
+
+"DIAMICRON":{
+classe:"SULFAMIDE",
+recommandations:[],
+alertes:[]
+},
+
+"AMAREL":{
+classe:"SULFAMIDE",
+recommandations:[],
+alertes:[]
+},
+
+"DAONIL":{
+    classe:"SULFAMIDE",
+    recommandations:[],
+    alertes:[]
+},
+
+"MINIDIAB":{
+    classe:"SULFAMIDE",
+    recommandations:[],
+    alertes:[]
+},
+
+"GLIBENESE":{
+    classe:"SULFAMIDE",
+    recommandations:[],
+    alertes:[]
+},
+
+"REPAGLINIDE":{
+classe:"GLINIDE",
+recommandations:[],
+alertes:[]
+},
+
+"NOVONORM":{
+    classe:"GLINIDE",
+    recommandations:[],
+    alertes:[]
+},
+
+"PIOGLITAZONE":{
+classe:"GLITAZONE",
+recommandations:[],
+alertes:[]
+},
+
+"TRULICITY":{
+classe:"GLP1",
+recommandations:[
+"Ne pas arrêter le traitement",
+"Ne pas prolonger le jeûne",
+"Rechercher une gastroparésie",
+"Échographie gastrique recommandée",
+"ISR si échographie impossible"
+],
+alertes:[
+"Risque de gastroparésie"
+]
+},
+
+"WEGOVY":{
+classe:"GLP1",
+recommandations:[
+"Ne pas arrêter le traitement",
+"Ne pas prolonger le jeûne",
+"Rechercher une gastroparésie",
+"Échographie gastrique recommandée",
+"ISR si échographie impossible"
+],
+alertes:[
+"Risque de gastroparésie"
+]
+},
+
+ "MOUNJARO":{
+    classe:"GLP1",
+    recommandations:[
+        "Ne pas arrêter le traitement",
+        "Ne pas prolonger le jeûne",
+        "Rechercher une gastroparésie",
+        "Échographie gastrique recommandée",
+        "ISR si échographie impossible"
+    ],
+    alertes:[
+        "Risque de gastroparésie"
+    ]
+},
+
+ "VICTOZA":{
+classe:"GLP1",
+recommandations:[
+"Ne pas arrêter le traitement",
+"Ne pas prolonger le jeûne",
+"Rechercher une gastroparésie",
+"Échographie gastrique recommandée",
+"ISR si échographie impossible"
+],
+alertes:[
+"Risque de gastroparésie"
+]
+},
+
+"XULTOPHY":{
+classe:"GLP1",
+recommandations:[
+"Ne pas arrêter le traitement",
+"Ne pas prolonger le jeûne",
+"Rechercher une gastroparésie",
+"Échographie gastrique recommandée",
+"ISR si échographie impossible",
+"DT1 : maintenir l'insuline basale ; DT2 : arrêter les insulines basale et rapide le matin de l'intervention si ≥ 2 repas jeûnés"
+],
+alertes:[
+"Risque de gastroparésie"
+]
+},
+
+"INVOKANA":{
+classe:"SGLT2",
+recommandations:[
+"Dernière prise J-3",
+"Cétonémie si arrêt inférieur à 3 jours"
+],
+alertes:[
+"Risque d'acidocétose euglycémique"
+]
+},
+
+"STEGLATRO":{
+    classe:"SGLT2",
+    recommandations:[
+        "Dernière prise J-4",
+        "Cétonémie si arrêt inférieur à 4 jours"
+    ],
+    alertes:[
+        "Risque d'acidocétose euglycémique"
+    ]
+},
+
+"GLUCOPHAGE":{
+classe:"BIGUANIDE",
+recommandations:[],
+alertes:[]
+},
+
+"STAGID":{
+classe:"BIGUANIDE",
+recommandations:[],
+alertes:[]
+},
+
+"ONGLYZA":{
+classe:"DPP4",
+recommandations:[],
+alertes:[]
+},
+
+"TRAJENTA":{
+    classe:"DPP4",
+    recommandations:[],
+    alertes:[]
+},
+
+"JANUMET":{
+    classe:"DPP4",
+    recommandations:[],
+    alertes:[]
+},
+
+"EUCREAS":{
+    classe:"DPP4",
+    recommandations:[],
+    alertes:[]
+},
+
+"VIPIDIA":{
+    classe:"DPP4",
+    recommandations:[],
+    alertes:[]
+},
+
+"VIPDOMET":{
+    classe:"DPP4",
+    recommandations:[],
+    alertes:[]
+},
+
+"JENTADUETO":{
+    classe:"DPP4",
+    recommandations:[],
+    alertes:[]
+},
+
+"GALVUS":{
+classe:"DPP4",
+recommandations:[],
+alertes:[]
+},
+
+"LEVEMIR":{
+classe:"INSULINE BASALE",
+recommandations:[
+"DT1 : maintenir l'insuline basale ; DT2 : arrêter les insulines basale et rapide le matin de l'intervention si ≥ 2 repas jeûnés"
+],
+alertes:[]
+},
+
+"ABASAGLAR":{
+classe:"INSULINE BASALE",
+recommandations:[
+"DT1 : maintenir l'insuline basale ; DT2 : arrêter les insulines basale et rapide le matin de l'intervention si ≥ 2 repas jeûnés"
+],
+alertes:[]
+},
+
+"SEMGLEE":{
+classe:"INSULINE BASALE",
+recommandations:[
+"DT1 : maintenir l'insuline basale ; DT2 : arrêter les insulines basale et rapide le matin de l'intervention si ≥ 2 repas jeûnés"
+],
+alertes:[]
+},
+
+"HUMALOG":{
+classe:"INSULINE RAPIDE",
+recommandations:[
+"Supprimer les doses correspondant aux repas jeûnés"
+],
+alertes:[]
+},
+
+"LYUMJEV":{
+classe:"INSULINE RAPIDE",
+recommandations:[
+"Supprimer les doses correspondant aux repas jeûnés"
+],
+alertes:[]
+},
+
+"NOVORAPID":{
+classe:"INSULINE RAPIDE",
+recommandations:[
+"Supprimer les doses correspondant aux repas jeûnés"
+],
+alertes:[]
+},
+
+"FIASP":{
+classe:"INSULINE RAPIDE",
+recommandations:[
+"Supprimer les doses correspondant aux repas jeûnés"
+],
+alertes:[]
+},
+
+"APIDRA":{
+classe:"INSULINE RAPIDE",
+recommandations:[
+"Supprimer les doses correspondant aux repas jeûnés"
+],
+alertes:[]
+},
+
+"FORXIGA":{
+classe:"SGLT2",
+recommandations:[
+"Dernière prise J-3",
+"Cétonémie si arrêt inférieur à 3 jours"
+],
+alertes:[
+"Risque d'acidocétose euglycémique"
+]
+},
+
+"JARDIANCE":{
+classe:"SGLT2",
+recommandations:[
+"Dernière prise J-3",
+"Cétonémie si arrêt inférieur à 3 jours"
+],
+alertes:[
+"Risque d'acidocétose euglycémique"
+]
+},
+
+"XIGDUO":{
+classe:"SGLT2",
+recommandations:[
+"Dernière prise J-3",
+"Cétonémie si arrêt inférieur à 3 jours"
+],
+alertes:[
+"Risque d'acidocétose euglycémique"
+]
+},
+
+"SYNJARDY":{
+classe:"SGLT2",
+recommandations:[
+"Dernière prise J-3",
+"Cétonémie si arrêt inférieur à 3 jours"
+],
+alertes:[
+"Risque d'acidocétose euglycémique"
+]
+},
+
+"METFORMINE":{
+classe:"BIGUANIDE",
+recommandations:[],
+alertes:[]
+},
+
+"JANUVIA":{
+classe:"DPP4",
+recommandations:[],
+alertes:[]
+},
+
+"LANTUS":{
+classe:"INSULINE BASALE",
+recommandations:[
+"DT1 : maintenir l'insuline basale ; DT2 : arrêter les insulines basale et rapide le matin de l'intervention si ≥ 2 repas jeûnés"
+],
+alertes:[]
+},
+
+"TOUJEO":{
+classe:"INSULINE BASALE",
+recommandations:[
+"DT1 : maintenir l'insuline basale ; DT2 : arrêter les insulines basale et rapide le matin de l'intervention si ≥ 2 repas jeûnés"
+],
+alertes:[]
+},
+
+"TRESIBA":{
+classe:"INSULINE BASALE",
+recommandations:[
+"DT1 : maintenir l'insuline basale ; DT2 : arrêter les insulines basale et rapide le matin de l'intervention si ≥ 2 repas jeûnés"
+],
+alertes:[]
+},
+
+};
+
+ const listeMedicaments = Object.keys(medicaments);
+ const aliasMedicaments = {
+    // GLP1
+    "SEMAGLUTIDE":"OZEMPIC",
+    "LIRAGLUTIDE":"VICTOZA",
+    "DULAGLUTIDE":"TRULICITY",
+    "TIRZEPATIDE":"MOUNJARO",
+    "INSULINE DEGLUDEC + LIRAGLUTIDE":"XULTOPHY",
+
+    // SGLT2
+    "DAPAGLIFLOZINE":"FORXIGA",
+    "EMPAGLIFLOZINE":"JARDIANCE",
+    "CANAGLIFLOZINE":"INVOKANA",
+    "ERTUGLIFLOZINE":"STEGLATRO",
+    "DAPAGLIFLOZINE + METFORMINE":"XIGDUO",
+    "EMPAGLIFLOZINE + METFORMINE":"SYNJARDY",
+
+    // DPP4
+    "SITAGLIPTINE":"JANUVIA",
+    "SITAGLIPTINE + METFORMINE":"JANUMET",
+
+    "VILDAGLIPTINE":"GALVUS",
+    "VILDAGLIPTINE + METFORMINE":"EUCREAS",
+
+    "ALOGLIPTINE":"VIPIDIA",
+    "ALOGLIPTINE + METFORMINE":"VIPDOMET",
+
+    "LINAGLIPTINE + METFORMINE":"JENTADUETO",
+
+    "SAXAGLIPTINE":"ONGLYZA",
+
+    "LINAGLIPTINE":"TRAJENTA",
+
+    // Biguanide
+    "METFORMINE":"METFORMINE",
+
+    // Sulfamides
+    "GLICLAZIDE":"DIAMICRON",
+    "GLIMEPIRIDE":"AMAREL",
+    "GLIBENCLAMIDE":"DAONIL",
+    "GLIPIZIDE":"MINIDIAB",
+
+    // Glinide
+    "REPAGLINIDE":"NOVONORM",
+
+    // Glitazone
+    "PIOGLITAZONE":"PIOGLITAZONE",
+
+    // Insulines
+    "INSULINE GLARGINE":"LANTUS",
+    "INSULINE DETEMIR":"LEVEMIR",
+    "INSULINE DEGLUDEC":"TRESIBA",
+    "INSULINE LISPRO":"HUMALOG",
+    "INSULINE ASPARTE":"NOVORAPID",
+    "SEMGLEE":"SEMGLEE",
+    "INSULINE GLULISINE":"APIDRA"
+};
+
+const dciMedicaments = {
+    "OZEMPIC":"SEMAGLUTIDE",
+    "TRULICITY":"DULAGLUTIDE",
+    "WEGOVY":"SEMAGLUTIDE",
+    "MOUNJARO":"TIRZEPATIDE",
+    "VICTOZA":"LIRAGLUTIDE",
+    "XULTOPHY":"INSULINE DEGLUDEC + LIRAGLUTIDE",
+
+    "FORXIGA":"DAPAGLIFLOZINE",
+    "JARDIANCE":"EMPAGLIFLOZINE",
+    "INVOKANA":"CANAGLIFLOZINE",
+    "STEGLATRO":"ERTUGLIFLOZINE",
+    "XIGDUO":"DAPAGLIFLOZINE + METFORMINE",
+    "SYNJARDY":"EMPAGLIFLOZINE + METFORMINE",
+
+    "JANUVIA":"SITAGLIPTINE",
+    "JANUMET":"SITAGLIPTINE + METFORMINE",
+    "GALVUS":"VILDAGLIPTINE",
+    "EUCREAS":"VILDAGLIPTINE + METFORMINE",
+    "VIPIDIA":"ALOGLIPTINE",
+    "VIPDOMET":"ALOGLIPTINE + METFORMINE",
+    "JENTADUETO":"LINAGLIPTINE + METFORMINE",
+    "ONGLYZA":"SAXAGLIPTINE",
+    "TRAJENTA":"LINAGLIPTINE",
+
+    "METFORMINE":"METFORMINE",
+    "GLUCOPHAGE":"METFORMINE",
+    "STAGID":"METFORMINE",
+
+    "DIAMICRON":"GLICLAZIDE",
+    "AMAREL":"GLIMEPIRIDE",
+    "DAONIL":"GLIBENCLAMIDE",
+    "MINIDIAB":"GLIPIZIDE",
+    "GLIBENESE":"GLIPIZIDE",
+
+    "NOVONORM":"REPAGLINIDE",
+    "REPAGLINIDE":"REPAGLINIDE",
+
+    "PIOGLITAZONE":"PIOGLITAZONE",
+
+    "LANTUS":"INSULINE GLARGINE",
+    "TOUJEO":"INSULINE GLARGINE",
+    "SEMGLEE":"INSULINE GLARGINE",
+    "ABASAGLAR":"INSULINE GLARGINE",
+    "TRESIBA":"INSULINE DEGLUDEC",
+    "LEVEMIR":"INSULINE DETEMIR",
+    "HUMALOG":"INSULINE LISPRO",
+    "NOVORAPID":"INSULINE ASPARTE",
+    "FIASP":"INSULINE ASPARTE",
+    "APIDRA":"INSULINE GLULISINE",
+    "LYUMJEV":"INSULINE LISPRO"
+};
+
+/* ==========================
+   AJOUT TRAITEMENT
+   ========================== */
+
+function ajouterTraitement(){
+
+const container =
+document.getElementById(
+"traitementsContainer"
+);
+
+const div =
+document.createElement("div");
+
+div.className =
+"traitement-row";
+
+div.innerHTML = `
+<input
+type="text"
+class="traitement"
+list="listeMedicaments"
+placeholder="Nom du médicament"
+/>
+`;
+
+container.appendChild(div);
+
+}
+
+/* ==========================
+   FONCTIONS V2
+   ========================== */
+
+function genererRecommandations(){
+
+ if (typeof gtag === "function") {
+    gtag('event', 'generation_recommandation');
+}
+
+const typeDiabete =
+document.getElementById("typeDiabete").value;
+
+const hba1c =
+document.getElementById("hba1c").value;
+
+const intervention =
+document.getElementById("intervention").value;
+
+const pompeInsuline =
+document.getElementById("pompeInsuline").checked;
+
+const traitements =
+[...new Set(
+Array.from(
+document.querySelectorAll(".traitement")
+)
+.map(x => {
+    let nom = x.value.trim().toUpperCase();
+    return aliasMedicaments[nom] || nom;
+})
+.filter(x => x !== "")
+)];
+
+let recommandationsParMedicament = "";
+let alertesParMedicament = "";
+
+traitements.forEach(traitement => {
+
+if(
+medicaments[traitement]
+&&
+medicaments[traitement].recommandations.length > 0
+){
+
+recommandationsParMedicament += `
+<h4>${traitement}${dciMedicaments[traitement] ? ` (${dciMedicaments[traitement]})` : ""}</h4>
+<ul>
+${medicaments[traitement].recommandations
+.map(r => `<li>${r}</li>`)
+.join("")}
+</ul>
+`;
+
+}
+
+if(
+medicaments[traitement]
+&&
+medicaments[traitement].alertes.length > 0
+){
+
+alertesParMedicament += `
+<h4>${traitement}${dciMedicaments[traitement] ? ` (${dciMedicaments[traitement]})` : ""}</h4>
+<ul>
+${medicaments[traitement].alertes
+.map(a => `<li>${a}</li>`)
+.join("")}
+</ul>
+`;
+
+}
+
+});
+
+let recommandationsGenerales = "";
+let alertesGenerales = "";
+
+const hba1cValeur = parseFloat(
+hba1c.replace(",", ".")
+);
+
+if(!isNaN(hba1cValeur)){
+
+if(
+hba1cValeur < 5
+||
+hba1cValeur > 9
+){
+
+alertesGenerales += `
+<li>
+HbA1c ${hba1cValeur}% :
+chirurgie à différer si non urgente
+</li>
+`;
+
+}
+
+else if(
+(hba1cValeur >= 5 && hba1cValeur < 6)
+||
+(hba1cValeur >= 8 && hba1cValeur <= 9)
+){
+
+alertesGenerales += `
+<li>
+HbA1c ${hba1cValeur}% :
+avis diabétologue ou médecin traitant recommandé
+</li>
+`;
+
+}
+
+}
+
+let conduitePersonnalisee = "";
+
+let protocoleJourJ = "";
+
+const traitementsJeune = [
+"METFORMINE",
+"GLUCOPHAGE",
+"STAGID",
+"DIAMICRON",
+"AMAREL",
+"REPAGLINIDE",
+"JANUVIA",
+"ONGLYZA",
+"GALVUS",
+"PIOGLITAZONE",
+"JANUMET",
+"EUCREAS",
+"VIPIDIA",
+"VIPDOMET",
+"JENTADUETO",
+"DAONIL",
+"MINIDIAB",
+"GLIBENESE",
+"TRAJENTA",
+"NOVONORM",
+];
+
+traitementsJeune.forEach(traitement => {
+
+if(traitements.includes(traitement)){
+
+if(intervention.includes("1 repas")){
+
+recommandationsParMedicament += `
+<h4>${traitement}${dciMedicaments[traitement] ? ` (${dciMedicaments[traitement]})` : ""}</h4>
+<ul>
+<li>
+Pas d'arrêt sauf si intervention longue (&gt; 2 h) :
+ne pas prendre le matin
+</li>
+</ul>
+`;
+
+}
+
+if(intervention.includes("2 repas")){
+
+recommandationsParMedicament += `
+<h4>${traitement}${dciMedicaments[traitement] ? ` (${dciMedicaments[traitement]})` : ""}</h4>
+<ul>
+<li>
+Arrêt pendant la période de jeûne
+</li>
+</ul>
+`;
+
+}
+
+}
+
+});
+
+const presenceInsulineBasale =
+traitements.includes("LANTUS")
+||
+traitements.includes("TOUJEO")
+||
+traitements.includes("TRESIBA")
+||
+traitements.includes("LEVEMIR")
+||
+traitements.includes("ABASAGLAR")
+||
+traitements.includes("SEMGLEE")
+||
+traitements.includes("XULTOPHY");
+
+const pompeSeule =
+pompeInsuline
+&&
+!presenceInsulineBasale;
+
+if(
+typeDiabete === "DT1"
+&&
+intervention.includes("1 repas")
+){
+
+protocoleJourJ += `
+<li><strong>Avant départ au bloc :</strong> glycémie capillaire</li>
+
+${pompeSeule ? `
+<li>Pas d'arrêt de la pompe à insuline avant l'intervention</li>
+` : `
+<li>Maintien de l'insuline basale</li>
+`}
+
+<li><strong>À partir de 6h-7h :</strong></li>
+
+<li>Perfusion G10%</li>
+
+<ul>
+<li>40 mL/h si glycémie &lt; 3 g/L</li>
+<li>60 mL/h si glycémie &lt; 0,9 g/L</li>
+</ul>
+
+<li><strong>Après intervention :</strong> glycémie capillaire en SSPI</li>
+`;
+
+}
+
+if(
+typeDiabete === "DT1"
+&&
+intervention.includes("2 repas")
+){
+
+protocoleJourJ += `
+<li><strong>Avant départ au bloc :</strong> glycémie capillaire</li>
+
+<li><strong>Pendant le jeûne :</strong> glycémie capillaire toutes les 3 à 4 heures</li>
+
+${pompeSeule ? `
+<li>Pas d'arrêt de la pompe à insuline avant l'intervention</li>
+` : `
+<li>Maintien de l'insuline basale</li>
+
+${pompeInsuline ? `
+<li>Pas d'arrêt de la pompe à insuline avant l'intervention</li>
+` : ""}
+`}
+`;
+
+if(pompeInsuline){
+
+protocoleJourJ += `
+<li>
+Pompe à insuline : arrêt à l'arrivée au bloc sauf si :
+<ul>
+<li>intervention courte (&lt; 2 h)</li>
+<li>dispositif visible et accessible</li>
+<li>avis diabétologue pour adaptation des doses d'insuline</li>
+</ul>
+</li>
+`;
+}
+
+protocoleJourJ += `
+<li><strong>À partir de 6h-7h :</strong></li>
+
+<li>Perfusion G10%</li>
+
+<ul>
+<li>40 mL/h si glycémie &lt; 3 g/L</li>
+<li>60 mL/h si glycémie &lt; 0,9 g/L</li>
+</ul>
+
+<li><strong>Après intervention :</strong> glycémie capillaire en SSPI</li>
+`;
+
+}
+
+if(
+typeDiabete === "DT2"
+&&
+!presenceInsulineBasale
+&&
+intervention.includes("1 repas")
+){
+
+protocoleJourJ += `
+<li><strong>Avant départ au bloc :</strong> glycémie capillaire</li>
+`;
+
+if(pompeInsuline){
+
+protocoleJourJ += `
+<li><strong>À partir de 6h-7h :</strong></li>
+<li>Perfusion G10%</li>
+<ul>
+<li>40 mL/h si glycémie &lt; 3 g/L</li>
+<li>60 mL/h si glycémie &lt; 0,9 g/L</li>
+</ul>
+`;
+
+}else{
+
+protocoleJourJ += `
+<li>Pas de perfusion glucosée systématique</li>
+`;
+
+}
+
+protocoleJourJ += `
+<li><strong>Après intervention :</strong> glycémie capillaire en SSPI</li>
+`;
+
+}
+
+if(
+typeDiabete === "DT2"
+&&
+!presenceInsulineBasale
+&&
+intervention.includes("2 repas")
+){
+
+protocoleJourJ += `
+<li><strong>Avant départ au bloc :</strong> glycémie capillaire</li>
+<li><strong>Pendant le jeûne :</strong> glycémie capillaire toutes les 3 à 4 heures</li>
+`;
+
+if(pompeInsuline){
+
+protocoleJourJ += `
+<li><strong>À partir de 6h-7h :</strong></li>
+<li>Perfusion G10%</li>
+<ul>
+<li>40 mL/h si glycémie &lt; 3 g/L</li>
+<li>60 mL/h si glycémie &lt; 0,9 g/L</li>
+</ul>
+`;
+
+}
+
+protocoleJourJ += `
+<li><strong>Après intervention :</strong> glycémie capillaire en SSPI</li>
+`;
+}
+
+if(
+typeDiabete === "DT2"
+&&
+presenceInsulineBasale
+&&
+intervention.includes("1 repas")
+){
+
+protocoleJourJ += `
+<li><strong>Avant départ au bloc :</strong> glycémie capillaire</li>
+<li><strong>Pendant le jeûne :</strong> glycémie capillaire toutes les 3 à 4 heures</li>
+<li>Maintien de l'insuline basale</li>
+<li><strong>À partir de 6h-7h :</strong></li>
+<li>Perfusion G10%</li>
+<ul>
+<li>40 mL/h si glycémie &lt; 3 g/L</li>
+<li>60 mL/h si glycémie &lt; 0,9 g/L</li>
+</ul>
+<li><strong>Après intervention :</strong> glycémie capillaire en SSPI</li>
+`;
+
+}
+
+if(
+typeDiabete === "DT2"
+&&
+presenceInsulineBasale
+&&
+intervention.includes("2 repas")
+){
+
+protocoleJourJ += `
+<li><strong>Avant départ au bloc :</strong> glycémie capillaire</li>
+<li><strong>Pendant le jeûne :</strong> glycémie capillaire toutes les 3 à 4 heures</li>
+<li>Ne pas administrer les insulines basale et rapide le matin de l'intervention</li>
+<li>Pas de prise des ADO</li>
+<li>À partir de 6h-7h :</li>
+<li>Perfusion G10%</li>
+<ul>
+<li>40 mL/h si glycémie &lt; 3 g/L</li>
+<li>60 mL/h si glycémie &lt; 0,9 g/L</li>
+</ul>
+<li><strong>Après intervention :</strong> glycémie capillaire en SSPI</li>
+`;
+
+}
+
+if(
+(
+traitements.includes("HUMALOG")
+||
+traitements.includes("LYUMJEV")
+||
+traitements.includes("NOVORAPID")
+||
+traitements.includes("FIASP")
+||
+traitements.includes("APIDRA")
+)
+&&
+intervention.includes("1 repas")
+){
+
+recommandationsGenerales += `
+<li>INSULINE RAPIDE : supprimer la dose correspondant au repas jeûné</li>
+`;
+
+}
+
+if(
+(
+traitements.includes("HUMALOG")
+||
+traitements.includes("LYUMJEV")
+||
+traitements.includes("NOVORAPID")
+||
+traitements.includes("FIASP")
+||
+traitements.includes("APIDRA")
+)
+&&
+intervention.includes("2 repas")
+){
+
+recommandationsGenerales += `
+<li>INSULINE RAPIDE : supprimer les doses correspondant aux repas jeûnés</li>
+`;
+
+}
+
+const presenceSteglatro =
+    traitements.includes("STEGLATRO");
+
+const presenceAutreSGLT2 =
+    traitements.includes("FORXIGA")
+    ||
+    traitements.includes("JARDIANCE")
+    ||
+    traitements.includes("SYNJARDY")
+    ||
+    traitements.includes("XIGDUO")
+    ||
+    traitements.includes("INVOKANA");
+
+if(presenceSteglatro){
+
+    conduitePersonnalisee += `
+    <li>
+        SGLT2 (ERTUGLIFLOZINE - STEGLATRO) :
+        arrêt recommandé 4 jours avant la chirurgie (J-4)
+    </li>
+    `;
+
+}
+
+if(presenceAutreSGLT2){
+
+    conduitePersonnalisee += `
+    <li>
+        SGLT2 : arrêt recommandé 3 jours avant la chirurgie (J-3)
+    </li>
+    `;
+
+}
+
+if(
+traitements.includes("OZEMPIC")
+||
+traitements.includes("TRULICITY")
+||
+traitements.includes("WEGOVY")
+||
+traitements.includes("VICTOZA")
+||
+traitements.includes("XULTOPHY")
+||
+traitements.includes("MOUNJARO")
+){
+
+conduitePersonnalisee += `
+<li>
+GLP1 : évaluer le risque de gastroparésie avant l'anesthésie
+</li>
+`;
+
+}
+
+if(
+typeDiabete === "DT1"
+){
+
+conduitePersonnalisee += `
+<li>
+DT1 : maintenir l'insuline basale
+</li>
+`;
+
+}
+
+if(
+pompeInsuline
+){
+
+if(
+intervention.includes("1 repas")
+){
+
+conduitePersonnalisee += `
+<li>
+POMPE À INSULINE : pas d'arrêt avant l'intervention
+</li>
+
+<li>
+Arrêt de la pompe à l'arrivée au bloc sauf si :
+<ul>
+<li>intervention courte (&le; 2 h)</li>
+<li>dispositif visible et accessible en per-opératoire</li>
+</ul>
+</li>
+`;
+}
+
+if(
+intervention.includes("2 repas")
+){
+
+conduitePersonnalisee += `
+<li>
+POMPE À INSULINE : pas d'arrêt avant l'intervention
+</li>
+
+<li>
+Pompe à insuline : arrêt à l'arrivée au bloc sauf si :
+<ul>
+<li>intervention courte (&lt; 2 h)</li>
+<li>dispositif visible et accessible</li>
+<li>avis diabétologue pour adaptation des doses d'insuline</li>
+</ul>
+</li>
+`;
+}
+
+}
+ 
+if(typeDiabete === "DT1"){
+
+alertesGenerales += `
+<li>DT1 : ne jamais arrêter l'insuline basale (sauf pompe à insuline : protocole spécifique)</li>
+`;
+
+}
+
+if(
+pompeInsuline
+||
+traitements.includes("LANTUS")
+||
+traitements.includes("TOUJEO")
+||
+traitements.includes("TRESIBA")
+||
+traitements.includes("LEVEMIR")
+||
+traitements.includes("ABASAGLAR")
+||
+traitements.includes("SEMGLEE")
+||
+traitements.includes("XULTOPHY")
+||
+traitements.includes("HUMALOG")
+||
+traitements.includes("LYUMJEV")
+||
+traitements.includes("NOVORAPID")
+||
+traitements.includes("FIASP")
+||
+traitements.includes("APIDRA")
+){
+
+alertesGenerales += `
+<li><strong>Tout au long de la prise en charge :</strong></li>
+<ul>
+<li>Glycémie &gt; 3 g/L : prévenir le médecin + 6 UI d'insuline rapide SC + recherche de cétonémie</li>
+<li>Glycémie &lt; 0,9 g/L : prévenir le médecin</li>
+<li>Glycémie &lt; 0,6 g/L : prévenir le médecin + 15 g de sucre per os</li>
+</ul>
+`;
+
+}
+
+recommandationsGenerales += `
+<li>Objectif glycémique : 5 à 10 mmol/L</li>
+`;
+
+let html = "";
+
+html += `
+<div class="print-zone">
+
+<h2>
+Recommandations péri-opératoires
+</h2>
+
+<p>
+<strong>Type de diabète :</strong>
+${typeDiabete}
+</p>
+
+<p>
+<strong>HbA1c :</strong>
+${hba1c || "Non renseignée"}
+</p>
+
+<p>
+<strong>Intervention :</strong>
+${intervention}
+</p>
+
+<h3 class="section-title">
+Traitements
+</h3>
+
+<ul>
+${traitements.map(t =>
+`<li>${t}${dciMedicaments[t] ? ` (${dciMedicaments[t]})` : ""}</li>`
+).join("")}
+</ul>
+
+<h3 class="section-title">
+Recommandations
+</h3>
+
+<div class="success">
+
+${recommandationsParMedicament}
+
+<hr>
+
+<h4>Recommandations générales</h4>
+
+<ul>
+${conduitePersonnalisee}
+${recommandationsGenerales}
+</ul>
+
+</div>
+
+<h3 class="section-title">
+Protocole Jour J
+</h3>
+
+<div class="success">
+<ul>
+${protocoleJourJ}
+</ul>
+</div>
+
+<h3 class="section-title">
+Alertes
+</h3>
+
+<div class="alert">
+
+${alertesParMedicament}
+
+<hr>
+
+<h4>Alertes générales</h4>
+
+<ul>
+${alertesGenerales}
+</ul>
+
+</div>
+
+<div style="
+margin-top:20px;
+padding-top:10px;
+border-top:1px solid #ccc;
+font-size:0.85em;
+color:#666;
+">
+
+<strong>Références :</strong><br>
+
+Prise en charge du patient diabétique en péri-opératoire – SFAR 2025<br>
+
+Mise à jour de l'application : juillet 2026
+
+</div>
+
+<div class="footer">
+Application Diabète Péri-Opératoire
+</div>
+
+</div>
+`;
+
+const resultat =
+document.getElementById("resultat");
+
+resultat.innerHTML = html;
+
+resultat.style.display =
+"block";
+
+}
+
+async function exportPDF(){
+
+const resultat =
+document.getElementById("resultat");
+
+const canvas =
+await html2canvas(
+resultat,
+{
+scale:2
+}
+);
+
+const imgData =
+canvas.toDataURL("image/png");
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf =
+new jsPDF(
+"p",
+"mm",
+"a4"
+);
+
+const imgWidth = 210;
+const pageHeight = 297;
+
+const imgHeight =
+canvas.height *
+imgWidth /
+canvas.width;
+
+let heightLeft = imgHeight;
+let position = 0;
+
+pdf.addImage(
+imgData,
+"PNG",
+0,
+position,
+imgWidth,
+imgHeight
+);
+
+heightLeft -= pageHeight;
+
+while(heightLeft > 0){
+
+position =
+heightLeft - imgHeight;
+
+pdf.addPage();
+
+pdf.addImage(
+imgData,
+"PNG",
+0,
+position,
+imgWidth,
+imgHeight
+);
+
+heightLeft -= pageHeight;
+
+}
+
+pdf.save(
+"recommandations_diabete.pdf"
+);
+
+}
+
+</script>
+
+<datalist id="listeMedicaments">
+
+<!-- GLP1 -->
+<option value="OZEMPIC">
+<option value="SEMAGLUTIDE">
+
+<option value="TRULICITY">
+<option value="DULAGLUTIDE">
+
+<option value="WEGOVY">
+
+<option value="MOUNJARO">
+<option value="TIRZEPATIDE">
+
+<option value="VICTOZA">
+<option value="LIRAGLUTIDE">
+
+<option value="XULTOPHY">
+<option value="INSULINE DEGLUDEC + LIRAGLUTIDE">
+
+<!-- SGLT2 -->
+<option value="FORXIGA">
+<option value="DAPAGLIFLOZINE">
+
+<option value="JARDIANCE">
+<option value="EMPAGLIFLOZINE">
+
+<option value="INVOKANA">
+<option value="CANAGLIFLOZINE">
+
+<option value="STEGLATRO">
+<option value="ERTUGLIFLOZINE">
+
+<option value="XIGDUO">
+<option value="DAPAGLIFLOZINE + METFORMINE">
+
+<option value="SYNJARDY">
+<option value="EMPAGLIFLOZINE + METFORMINE">
+
+<!-- Biguanides -->
+<option value="METFORMINE">
+<option value="GLUCOPHAGE">
+<option value="STAGID">
+
+<!-- Sulfamides / Glinides / Glitazones -->
+<option value="DIAMICRON">
+<option value="GLICLAZIDE">
+
+<option value="AMAREL">
+<option value="GLIMEPIRIDE">
+
+<option value="DAONIL">
+<option value="GLIBENCLAMIDE">
+
+<option value="MINIDIAB">
+<option value="GLIPIZIDE">
+
+<option value="GLIBENESE">
+
+<option value="REPAGLINIDE">
+<option value="NOVONORM">
+
+<option value="PIOGLITAZONE">
+
+<!-- DPP4 -->
+<option value="JANUVIA">
+<option value="SITAGLIPTINE">
+
+<option value="JANUMET">
+<option value="SITAGLIPTINE + METFORMINE">
+
+<option value="GALVUS">
+<option value="VILDAGLIPTINE">
+
+<option value="EUCREAS">
+<option value="VILDAGLIPTINE + METFORMINE">
+
+<option value="VIPIDIA">
+<option value="ALOGLIPTINE">
+
+<option value="VIPDOMET">
+<option value="ALOGLIPTINE + METFORMINE">
+
+<option value="JENTADUETO">
+<option value="LINAGLIPTINE + METFORMINE">
+
+<option value="ONGLYZA">
+<option value="SAXAGLIPTINE">
+
+<option value="TRAJENTA">
+<option value="LINAGLIPTINE">
+
+<!-- Insulines basales -->
+<option value="LANTUS">
+<option value="TOUJEO">
+<option value="ABASAGLAR">
+<option value="SEMGLEE">
+<option value="INSULINE GLARGINE">
+
+<option value="TRESIBA">
+<option value="INSULINE DEGLUDEC">
+
+<option value="LEVEMIR">
+<option value="INSULINE DETEMIR">
+
+<!-- Insulines rapides -->
+<option value="HUMALOG">
+<option value="LYUMJEV">
+<option value="INSULINE LISPRO">
+
+<option value="NOVORAPID">
+<option value="FIASP">
+<option value="INSULINE ASPARTE">
+
+<option value="APIDRA">
+<option value="INSULINE GLULISINE">
+
+</datalist>
+
+</body>
+</html>

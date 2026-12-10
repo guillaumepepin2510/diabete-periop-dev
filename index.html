@@ -2061,34 +2061,70 @@ async function copierOrdonnanceAnticoag(){
   }
 
   const items = data.items || [];
+  const traitements = data.treatments || [];
   const contientRelaisHNF = items.some(x => /HNF IVSE/i.test(x));
-  const contientRelaisHBPM = !contientRelaisHNF && items.some(x => /(tinzaparine|énoxaparine|HBPM curative)/i.test(x));
-  const posologieAbsente = contientRelaisHBPM && !items.some(x => /(UI\s*\/\s*kg|mg\s*\/\s*kg|\bUI\b.*\bjour|posologie.*(mg|UI))/i.test(x));
+  const contientTinzaparine = items.some(x => /tinzaparine/i.test(x));
+  const contientEnoxaparine = items.some(x => /énoxaparine|enoxaparine/i.test(x));
+  const contientRelaisHBPM = contientTinzaparine || contientEnoxaparine || items.some(x => /HBPM curative/i.test(x));
+  const alternativeRenale = items.some(x => /Alternative si DFGe 15.?29/i.test(x));
+
+  // Les libellés de traitements sont repris tels qu'ils ont été cochés dans le formulaire.
+  // Retirer uniquement la formule éditoriale demandée, sans modifier les consignes cliniques.
+  const modifications = items
+    .map(x => x.replace(/^Le protocole indique\s*:\s*/i, '').trim())
+    .filter(x => x && !/^HBPM\s*>\s*HNF\.?$/i.test(x));
 
   let texte = 'ORDONNANCE – CONSIGNES PRÉOPÉRATOIRES\n';
-  texte += 'Traitement(s) concerné(s) : ' + (data.treatments.join(' ; ') || 'selon traitement habituel') + '\n';
-  texte += 'Intervention : ' + data.procedure + '\n\n';
-  texte += 'MODIFICATIONS DES TRAITEMENTS AVANT L’INTERVENTION\n';
-  if(items.length){
-    texte += items.map(x => '• ' + x).join('\n') + '\n';
+  texte += 'TRAITEMENTS CONCERNÉS\n';
+  if(traitements.length){
+    texte += traitements.map(x => '• ' + x).join('\n') + '\n';
+  } else {
+    texte += '• Selon les traitements sélectionnés dans le formulaire.\n';
+  }
+
+  texte += '\nMODIFICATIONS DES TRAITEMENTS AVANT INTERVENTION\n';
+  if(traitements.length){
+    texte += 'Molécules concernées : ' + traitements.join(' ; ') + '\n';
+  }
+  if(modifications.length){
+    texte += modifications.map(x => '• ' + x).join('\n') + '\n';
   } else {
     texte += '• Aucune consigne médicamenteuse préopératoire exploitable n’a été générée. Vérification médicale nécessaire.\n';
   }
 
-  if(contientRelaisHBPM){
-    texte += '\nRELAIS INJECTABLE – SOINS À DOMICILE\n';
-    texte += '• Faire réaliser par une infirmière diplômée d’État à domicile chaque injection prévue au schéma, y compris les week-ends et jours fériés.\n';
-    if(posologieAbsente){
-      texte += '• POSOLOGIE UNITAIRE À COMPLÉTER ET VALIDER PAR LE PRESCRIPTEUR avant délivrance et administration (le schéma généré ne contient pas la dose individualisée).\n';
+  if(contientRelaisHBPM || contientRelaisHNF){
+    texte += '\nRELAIS INJECTABLE / HÉPARINIQUE\n';
+    if(contientRelaisHNF){
+      texte += '• Héparine non fractionnée (HNF) en perfusion IVSE : début le soir de J-3 ; arrêt 6 heures avant le geste. Posologie et surveillance selon prescription hospitalière / spécialisée.\n';
     }
-  } else if(contientRelaisHNF){
-    texte += '\nRELAIS PAR HÉPARINE NON FRACTIONNÉE\n';
-    texte += '• Administration selon le schéma hospitalier / prescription spécialisée ; ce formulaire ne génère pas de prescription de perfusion à domicile.\n';
+    if(contientTinzaparine){
+      if(alternativeRenale){
+        texte += '• Tinzaparine (DCI), option alternative à l’HNF selon validation médicale : injections le soir de J-3 puis le soir de J-2.\n';
+      } else {
+        texte += '• Tinzaparine (DCI) : une injection le matin de J-3, une le matin de J-2 et dernière injection le matin de J-1.\n';
+      }
+    }
+    if(contientEnoxaparine){
+      if(alternativeRenale){
+        texte += '• Énoxaparine (DCI), option alternative à l’HNF selon validation médicale : injections le soir de J-3 puis le soir de J-2.\n';
+      } else {
+        texte += '• Énoxaparine (DCI) : une injection le soir de J-3, une le soir de J-2 et dernière injection le matin de J-1.\n';
+      }
+    }
+    if(contientRelaisHBPM){
+      texte += '• Faire réaliser par une infirmière diplômée d’État à domicile chaque injection prévue au schéma, y compris les week-ends et jours fériés.\n';
+      texte += '\nPOSOLOGIE UNITAIRE À COMPLÉTER ET À VALIDER PAR LE PRESCRIPTEUR\n';
+      if(contientTinzaparine) texte += '• Tinzaparine : .......... UI par injection.\n';
+      if(contientEnoxaparine) texte += '• Énoxaparine : .......... mg par injection.\n';
+    }
+    if(contientRelaisHNF){
+      texte += '\nPOSOLOGIE HNF ET SURVEILLANCE : selon prescription hospitalière / spécialisée ; ce formulaire ne génère pas de prescription de perfusion à domicile.\n';
+    }
   } else if(items.some(x => /aucun relais héparinique|pas de relais héparinique/i.test(x))){
     texte += '\n• Aucun relais injectable à organiser selon les éléments sélectionnés.\n';
   }
 
-  texte += '\nCe document est un mémo des adaptations préopératoires générées. Les doses non explicitement calculées doivent être complétées et validées par le prescripteur avant utilisation.';
+  texte += '\nCe document est un mémo des adaptations préopératoires et des éventuels relais. Il ne remplace pas la prescription médicale complète. Toute posologie laissée en pointillés doit être complétée et validée par le prescripteur avant délivrance et administration.';
 
   try{
     if(navigator.clipboard && window.isSecureContext){

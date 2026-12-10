@@ -2095,41 +2095,54 @@ async function copierOrdonnanceAnticoag(){
   }
 
   if(contientRelaisHBPM || contientRelaisHNF){
-    texte += '\nRELAIS INJECTABLE / HÉPARINIQUE\n';
+    // Cette rubrique reste une information de stratégie destinée au médecin.
+    texte += '\nRELAIS – INDICATION POUR LE MÉDECIN\n';
     if(contientRelaisHNF){
-      texte += '• Héparine non fractionnée (HNF) en perfusion IVSE : début le soir de J-3 ; arrêt 6 heures avant le geste. Posologie et surveillance selon prescription hospitalière / spécialisée.\n';
+      texte += '• Relais par héparine non fractionnée (HNF) IVSE : stratégie retenue en cas d’insuffisance rénale sévère ; modalités hospitalières/spécialisées.\n';
     }
     if(alternativeHnfCalcique){
-      texte += '• Alternative à l’HNF IVSE, notamment si prise en charge préopératoire extrahospitalière : HNF calcique sous-cutanée (SC), dose ajustée au poids : 1re injection de 333 UI/kg le soir de J-3, puis 250 UI/kg toutes les 12 heures ; dernière injection le matin de J-1. Pas de surveillance biologique systématique selon ce schéma. Cette alternative remplace l’HNF IVSE : ne pas associer les deux schémas.\n';
-      texte += '• Si cette alternative SC est retenue : faire réaliser chaque injection par une infirmière diplômée d’État à domicile, y compris les week-ends et jours fériés.\n';
+      texte += '• Alternative possible à l’HNF IVSE : HNF calcique sous-cutanée (Calciparine), notamment en ambulatoire. Cette alternative remplace l’HNF IVSE : ne pas associer les deux schémas.\n';
+    }
+    if(contientTinzaparine){
+      texte += '• Relais par tinzaparine (DCI).\n';
+    }
+    if(contientEnoxaparine){
+      texte += '• Relais par énoxaparine (DCI).\n';
+    }
+
+    // Toutes les consignes pratiques destinées au patient/IDE sont regroupées ici.
+    texte += '\nPOSOLOGIE UNITAIRE ET CALENDRIER À COMPLÉTER / VALIDER\n';
+    if(contientRelaisHNF){
+      texte += '• HNF IVSE : début le soir de J-3 ; arrêt 6 heures avant l’intervention. Débit/posologie : .......... UI/h, selon prescription hospitalière / spécialisée.\n';
+    }
+    if(alternativeHnfCalcique){
+      texte += '• HNF calcique (Calciparine) SC : 1re injection le soir de J-3 : 333 UI/kg ; puis 250 UI/kg toutes les 12 heures ; dernière injection le matin de J-1. Dose unitaire à prescrire : .......... UI par injection. Pas de surveillance biologique systématique selon ce schéma.\n';
+      texte += '• Faire réaliser par une infirmière diplômée d’État à domicile chaque injection prévue, y compris les week-ends et jours fériés.\n';
     }
     if(contientTinzaparine){
       if(alternativeRenale){
-        texte += '• Tinzaparine (DCI), option alternative à l’HNF selon validation médicale : injections le soir de J-3 puis le soir de J-2.\n';
+        texte += '• Tinzaparine : injections le soir de J-3 puis le soir de J-2. Dose unitaire : .......... UI par injection.\n';
       } else {
-        texte += '• Tinzaparine (DCI) : une injection le matin de J-3, une le matin de J-2 et dernière injection le matin de J-1.\n';
+        texte += '• Tinzaparine : 1 injection le matin de J-3, 1 injection le matin de J-2 et dernière injection le matin de J-1. Dose unitaire : .......... UI par injection.\n';
       }
     }
     if(contientEnoxaparine){
       if(alternativeRenale){
-        texte += '• Énoxaparine (DCI), option alternative à l’HNF selon validation médicale : injections le soir de J-3 puis le soir de J-2.\n';
+        texte += '• Énoxaparine : injections le soir de J-3 puis le soir de J-2. Dose unitaire : .......... UI par injection.\n';
       } else {
-        texte += '• Énoxaparine (DCI) : une injection le soir de J-3, une le soir de J-2 et dernière injection le matin de J-1.\n';
+        texte += '• Énoxaparine : 1 injection le soir de J-3, 1 injection le soir de J-2 et dernière injection le matin de J-1. Dose unitaire : .......... UI par injection.\n';
       }
     }
     if(contientRelaisHBPM){
-      texte += '• Faire réaliser par une infirmière diplômée d’État à domicile chaque injection prévue au schéma, y compris les week-ends et jours fériés.\n';
-      texte += '\nPOSOLOGIE UNITAIRE À COMPLÉTER ET À VALIDER PAR LE PRESCRIPTEUR\n';
-      if(contientTinzaparine) texte += '• Tinzaparine : .......... UI par injection.\n';
-      if(contientEnoxaparine) texte += '• Énoxaparine : .......... mg par injection.\n';
+      texte += '• Faire réaliser par une infirmière diplômée d’État à domicile chaque injection prévue au calendrier ci-dessus, y compris les week-ends et jours fériés.\n';
     }
-    if(contientRelaisHNF){
-      texte += '\nPOSOLOGIE HNF ET SURVEILLANCE : selon prescription hospitalière / spécialisée ; ce formulaire ne génère pas de prescription de perfusion à domicile.\n';
+    // Les éventuels relais par voie orale restent exprimés en mg par prise.
+    if(items.some(x => /relais par aspirine|aspirine 75 mg/i.test(x))){
+      texte += '• Aspirine (relais per os si prescrit) : .......... mg par prise ; dates et heures de prise : ........................................\n';
     }
   } else if(items.some(x => /aucun relais héparinique|pas de relais héparinique/i.test(x))){
     texte += '\n• Aucun relais injectable à organiser selon les éléments sélectionnés.\n';
   }
-
   texte += '\nCe document est un mémo des adaptations préopératoires et des éventuels relais. Il ne remplace pas la prescription médicale complète. Toute posologie laissée en pointillés doit être complétée et validée par le prescripteur avant délivrance et administration.';
 
   try{

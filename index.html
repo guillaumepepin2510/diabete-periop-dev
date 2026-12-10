@@ -503,7 +503,7 @@ style="display:none;">
     </div>
 
     <button type="button" onclick="genererAnticoag()">Générer la conduite à tenir</button>
-    <button type="button" onclick="exporterAnticoagPDF()">Exporter PDF</button>
+    <button type="button" onclick="copierOrdonnanceAnticoag()">Ordonnance</button>
   </div>
   <div id="resultatAnticoag" class="resultat" style="display:none"></div>
 </section>
@@ -1992,6 +1992,17 @@ function genererAnticoag(){
   const preUniques = [...new Set(pre)];
   pre.length = 0;
   pre.push(...preUniques);
+  // Conserver uniquement les consignes médicamenteuses pour le texte d'ordonnance.
+  // Les éléments postopératoires et les commentaires généraux sur le type de geste sont exclus.
+  window.anticoagPrescriptionData = {
+    items: preUniques.filter(x =>
+      /(aspirine|clopidogrel|ticagrélor|prasugrel|warfarine|fluindione|acénocoumarol|AVK|AOD|apixaban|rivaroxaban|edoxaban|dabigatran|héparin|HBPM|HNF|relais|INR|dernière prise|arrêt)/i.test(x) &&
+      !/(après le geste|après un geste|reprise de l’AVK|reprise de l’AOD|48 et 72 heures|24 premières heures)/i.test(x)
+    ),
+    treatments: [...document.querySelectorAll('input[name="acTraitement"]:checked')].map(x => x.parentElement.textContent.trim()),
+    indication: document.getElementById('acIndication').selectedOptions[0]?.text || '',
+    procedure: document.getElementById('acProcedure').selectedOptions[0]?.text || ''
+  };
 
   if(proc === 'endo_faible'){
     pre.push('Endoscopie à faible risque : antiagrégants poursuivis (y compris bithérapie) ; AVK poursuivis ; AOD : pas de prise la veille au soir ni le matin de l’intervention.');
@@ -2041,6 +2052,65 @@ function genererAnticoag(){
   target.style.display = 'block';
   target.scrollIntoView({behavior:'smooth',block:'start'});
 }
+async function copierOrdonnanceAnticoag(){
+  const resultat = document.getElementById('resultatAnticoag');
+  const data = window.anticoagPrescriptionData;
+  if(resultat.style.display === 'none' || !resultat.innerHTML || !data){
+    alert('Générer d’abord la conduite à tenir.');
+    return;
+  }
+
+  const items = data.items || [];
+  const contientRelaisHNF = items.some(x => /HNF IVSE/i.test(x));
+  const contientRelaisHBPM = !contientRelaisHNF && items.some(x => /(tinzaparine|énoxaparine|HBPM curative)/i.test(x));
+  const posologieAbsente = contientRelaisHBPM && !items.some(x => /(UI\s*\/\s*kg|mg\s*\/\s*kg|\bUI\b.*\bjour|posologie.*(mg|UI))/i.test(x));
+
+  let texte = 'ORDONNANCE – CONSIGNES PRÉOPÉRATOIRES\n';
+  texte += 'Traitement(s) concerné(s) : ' + (data.treatments.join(' ; ') || 'selon traitement habituel') + '\n';
+  texte += 'Intervention : ' + data.procedure + '\n\n';
+  texte += 'MODIFICATIONS DES TRAITEMENTS AVANT L’INTERVENTION\n';
+  if(items.length){
+    texte += items.map(x => '• ' + x).join('\n') + '\n';
+  } else {
+    texte += '• Aucune consigne médicamenteuse préopératoire exploitable n’a été générée. Vérification médicale nécessaire.\n';
+  }
+
+  if(contientRelaisHBPM){
+    texte += '\nRELAIS INJECTABLE – SOINS À DOMICILE\n';
+    texte += '• Faire réaliser par une infirmière diplômée d’État à domicile chaque injection prévue au schéma, y compris les week-ends et jours fériés.\n';
+    if(posologieAbsente){
+      texte += '• POSOLOGIE UNITAIRE À COMPLÉTER ET VALIDER PAR LE PRESCRIPTEUR avant délivrance et administration (le schéma généré ne contient pas la dose individualisée).\n';
+    }
+  } else if(contientRelaisHNF){
+    texte += '\nRELAIS PAR HÉPARINE NON FRACTIONNÉE\n';
+    texte += '• Administration selon le schéma hospitalier / prescription spécialisée ; ce formulaire ne génère pas de prescription de perfusion à domicile.\n';
+  } else if(items.some(x => /aucun relais héparinique|pas de relais héparinique/i.test(x))){
+    texte += '\n• Aucun relais injectable à organiser selon les éléments sélectionnés.\n';
+  }
+
+  texte += '\nCe document est un mémo des adaptations préopératoires générées. Les doses non explicitement calculées doivent être complétées et validées par le prescripteur avant utilisation.';
+
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(texte);
+    } else {
+      const zone = document.createElement('textarea');
+      zone.value = texte;
+      zone.setAttribute('readonly','');
+      zone.style.position = 'fixed';
+      zone.style.opacity = '0';
+      document.body.appendChild(zone);
+      zone.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(zone);
+      if(!ok) throw new Error('Copie indisponible');
+    }
+    alert('Ordonnance copiée dans le presse-papiers. Vous pouvez la coller dans votre ordonnance.');
+  } catch(e){
+    alert('La copie automatique a échoué. Vérifiez les autorisations du navigateur.');
+  }
+}
+
 async function exporterAnticoagPDF(){
   const resultat = document.getElementById('resultatAnticoag');
   if(resultat.style.display === 'none' || !resultat.innerHTML){

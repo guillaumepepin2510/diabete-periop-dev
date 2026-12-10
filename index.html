@@ -2067,6 +2067,8 @@ async function copierOrdonnanceAnticoag(){
   const contientEnoxaparine = items.some(x => /énoxaparine|enoxaparine/i.test(x));
   const contientRelaisHBPM = contientTinzaparine || contientEnoxaparine || items.some(x => /HBPM curative/i.test(x));
   const alternativeRenale = items.some(x => /Alternative si DFGe 15.?29/i.test(x));
+  // L'alternative par HNF calcique SC concerne les relais AVK en IRC sévère (DFGe < 30).
+  const alternativeHnfCalcique = contientRelaisHNF && items.some(x => /DFG < 30 avec indication de relais/i.test(x));
 
   // Les libellés de traitements sont repris tels qu'ils ont été cochés dans le formulaire.
   // Retirer uniquement la formule éditoriale demandée, sans modifier les consignes cliniques.
@@ -2096,6 +2098,10 @@ async function copierOrdonnanceAnticoag(){
     texte += '\nRELAIS INJECTABLE / HÉPARINIQUE\n';
     if(contientRelaisHNF){
       texte += '• Héparine non fractionnée (HNF) en perfusion IVSE : début le soir de J-3 ; arrêt 6 heures avant le geste. Posologie et surveillance selon prescription hospitalière / spécialisée.\n';
+    }
+    if(alternativeHnfCalcique){
+      texte += '• Alternative à l’HNF IVSE, notamment si prise en charge préopératoire extrahospitalière : HNF calcique sous-cutanée (SC), dose ajustée au poids : 1re injection de 333 UI/kg le soir de J-3, puis 250 UI/kg toutes les 12 heures ; dernière injection le matin de J-1. Pas de surveillance biologique systématique selon ce schéma. Cette alternative remplace l’HNF IVSE : ne pas associer les deux schémas.\n';
+      texte += '• Si cette alternative SC est retenue : faire réaliser chaque injection par une infirmière diplômée d’État à domicile, y compris les week-ends et jours fériés.\n';
     }
     if(contientTinzaparine){
       if(alternativeRenale){

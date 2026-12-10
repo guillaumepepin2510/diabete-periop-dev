@@ -178,7 +178,25 @@ margin:0;
 #moduleAnticoagulants .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #moduleAnticoagulants .field{margin:0}
 #moduleAnticoagulants .field label{margin-top:0}
+#moduleAnticoagulants .procedure-label-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+#moduleAnticoagulants .procedure-label-row > label{margin:0}
+#moduleAnticoagulants .risk-help{position:relative;display:inline-flex;align-items:center}
+#moduleAnticoagulants .risk-help-trigger{background:#e8f1f8;color:#07549a;border:1px solid #9dbbd3;border-radius:5px;padding:4px 7px;margin:0;font-size:12px;font-weight:600;white-space:nowrap}
+#moduleAnticoagulants .risk-help-trigger:hover{background:#d9eaf7}
+#moduleAnticoagulants .risk-help-popup{display:none;position:absolute;z-index:50;top:calc(100% + 7px);left:0;width:min(560px,85vw);max-height:65vh;overflow:auto;background:#fff;border:1px solid #9dbbd3;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.2);padding:14px;text-align:left;font-size:13px;font-weight:normal;line-height:1.4;color:#263238}
+#moduleAnticoagulants .risk-help:hover .risk-help-popup,#moduleAnticoagulants .risk-help:focus-within .risk-help-popup{display:block}
+#moduleAnticoagulants .risk-help-popup h4{margin:0 0 8px;color:#174d58;font-size:14px}
+#moduleAnticoagulants .risk-help-popup h5{margin:10px 0 3px;font-size:13px;color:#174d58}
+#moduleAnticoagulants .risk-help-popup ul{margin:3px 0 7px;padding-left:19px}
+#moduleAnticoagulants .risk-help-popup p{margin:4px 0}
 #moduleAnticoagulants .check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#moduleAnticoagulants .ac-multiselect{position:relative;margin-top:8px}
+#moduleAnticoagulants .ac-dropdown-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#fff;color:#263238;border:1px solid #b8c2ca;padding:11px 12px;margin:0;border-radius:6px;font-weight:normal}
+#moduleAnticoagulants .ac-dropdown-toggle:hover{background:#f7fafb}
+#moduleAnticoagulants .ac-dropdown-panel{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;max-height:300px;overflow-y:auto;background:#fff;border:1px solid #b8c2ca;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.14);padding:12px}
+#moduleAnticoagulants .ac-dropdown-panel[hidden]{display:none}
+#moduleAnticoagulants .ac-dropdown-panel strong{grid-column:1/-1;margin-top:4px}
+
 #moduleAnticoagulants .check-grid label{display:flex;align-items:flex-start;gap:8px;font-weight:normal;margin:0}
 #moduleAnticoagulants input[type=checkbox]{width:auto;margin:2px 0 0}
 #moduleAnticoagulants .hint{font-size:13px;color:#58636d;margin:6px 0 0}
@@ -286,111 +304,202 @@ style="display:none;">
 
 <section id="moduleAnticoagulants" class="module-panel">
   <div class="card">
-    <h2>Gestion péri-opératoire des anticoagulants et antiagrégants</h2>
+    <h2>Gestion préopératoire des anticoagulants et antiagrégants</h2>
     <p class="hint">Renseigner les éléments du patient et de l'intervention. Les résultats reprennent uniquement les éléments lisibles du protocole fourni.</p>
 
     <div class="form-grid">
       <div class="field">
-        <label for="acTraitement">Traitement concerné</label>
-        <select id="acTraitement" onchange="actualiserChampsAnticoag()">
-          <option value="">Choisir un traitement</option>
-          <optgroup label="AVK">
-            <option value="warfarine">Warfarine (Coumadine®)</option>
-            <option value="fluindione">Fluindione (Préviscan®)</option>
-            <option value="acenocoumarol">Acénocoumarol (Sintrom®)</option>
-          </optgroup>
-          <optgroup label="AOD">
-            <option value="apixaban">Apixaban (Eliquis®)</option>
-            <option value="rivaroxaban">Rivaroxaban (Xarelto®)</option>
-            <option value="edoxaban">Edoxaban (Lixiana®)</option>
-            <option value="dabigatran">Dabigatran (Pradaxa®)</option>
-          </optgroup>
-          <optgroup label="Antiagrégants">
-            <option value="aspirine">Aspirine</option>
-            <option value="clopidogrel">Clopidogrel (Plavix®)</option>
-            <option value="ticagrelor">Ticagrélor (Brilique®)</option>
-            <option value="prasugrel">Prasugrel (Efient®)</option>
-          </optgroup>
-          <option value="hbpm">HBPM / HNF</option>
-          <option value="plusieurs">Association de plusieurs traitements</option>
-        </select>
+        <label>Traitement(s) concerné(s) – sélectionner toutes les molécules prises</label>
+        <div class="ac-multiselect" id="acTraitementsDropdown">
+          <button type="button" class="ac-dropdown-toggle" id="acTraitementsToggle" aria-expanded="false" aria-controls="acTraitements" onclick="basculerMenuTraitements()">Choisir un ou plusieurs traitements <span aria-hidden="true">▾</span></button>
+          <div class="check-grid ac-dropdown-panel" id="acTraitements" hidden>
+          <strong>AVK</strong>
+          <label><input type="checkbox" name="acTraitement" value="warfarine" onchange="actualiserChampsAnticoag()"> Warfarine (Coumadine®)</label>
+          <label><input type="checkbox" name="acTraitement" value="fluindione" onchange="actualiserChampsAnticoag()"> Fluindione (Préviscan®)</label>
+          <label><input type="checkbox" name="acTraitement" value="acenocoumarol" onchange="actualiserChampsAnticoag()"> Acénocoumarol (Sintrom®)</label>
+          <strong>AOD</strong>
+          <label><input type="checkbox" name="acTraitement" value="apixaban" onchange="actualiserChampsAnticoag()"> Apixaban (Eliquis®)</label>
+          <label><input type="checkbox" name="acTraitement" value="rivaroxaban" onchange="actualiserChampsAnticoag()"> Rivaroxaban (Xarelto®)</label>
+          <label><input type="checkbox" name="acTraitement" value="edoxaban" onchange="actualiserChampsAnticoag()"> Edoxaban (Lixiana®)</label>
+          <label><input type="checkbox" name="acTraitement" value="dabigatran" onchange="actualiserChampsAnticoag()"> Dabigatran (Pradaxa®)</label>
+          <strong>Antiagrégants</strong>
+          <label><input type="checkbox" name="acTraitement" value="aspirine" onchange="actualiserChampsAnticoag()"> Aspirine</label>
+          <label><input type="checkbox" name="acTraitement" value="clopidogrel" onchange="actualiserChampsAnticoag()"> Clopidogrel (Plavix®)</label>
+          <label><input type="checkbox" name="acTraitement" value="ticagrelor" onchange="actualiserChampsAnticoag()"> Ticagrélor (Brilique®)</label>
+          <label><input type="checkbox" name="acTraitement" value="prasugrel" onchange="actualiserChampsAnticoag()"> Prasugrel (Efient®)</label>
+          <strong>Héparines</strong>
+          <label><input type="checkbox" name="acTraitement" value="hbpm" onchange="actualiserChampsAnticoag()"> HBPM / HNF</label>
+          </div>
+        </div>
       </div>
       <div class="field">
         <label for="acDFG">DFG (mL/min/1,73 m²)</label>
         <input id="acDFG" type="number" min="0" step="1" placeholder="Ex. : 45">
       </div>
       <div class="field">
-        <label for="acProcedure">Type d'intervention</label>
+        <div class="procedure-label-row">
+          <label for="acProcedure">Type d'intervention</label>
+          <span class="risk-help">
+            <button type="button" class="risk-help-trigger" aria-label="Afficher le tableau de risque hémorragique endoscopique">Tableau risque hémorragique endoscopie</button>
+            <span class="risk-help-popup" role="tooltip">
+              <h4>Classification du risque hémorragique – endoscopie</h4>
+              <h5>Faible risque</h5>
+              <ul>
+                <li>Gastroscopie et coloscopie diagnostiques, avec ou sans biopsies.</li>
+                <li>Échoendoscopie sans ponction.</li>
+                <li>CPRE sans sphinctérotomie.</li>
+                <li>Prothèses digestives.</li>
+                <li>Entéroscopie simple ou à double ballon.</li>
+              </ul>
+              <h5>Haut risque</h5>
+              <ul>
+                <li>Polypectomie, mucosectomie (EMR) et dissection sous-muqueuse (ESD).</li>
+                <li>CPRE avec sphinctérotomie biliaire.</li>
+                <li>Échoendoscopie thérapeutique ou avec ponction guidée.</li>
+                <li>Gastrostomie percutanée endoscopique (GPE), sleeve endoscopique, ligature de varices œsophagiennes.</li>
+                <li>Coagulation au plasma argon, radiofréquence œsophagienne.</li>
+                <li>Dilatation digestive ou de sténose.</li>
+                <li>Entéroscopie spiralée.</li>
+              </ul>
+              <h5>Très haut risque</h5>
+              <ul>
+                <li>Ampullectomie endoscopique.</li>
+                <li>Dissection sous-muqueuse étendue (ESD étendue).</li>
+                <li>Drainage de collections pancréatiques sous échoendoscopie.</li>
+              </ul>
+              <p>Classification synthétisée à partir des tableaux fournis (SFED et classification du risque hémorragique en digestif/proctologie). Le classement dépend du geste effectivement réalisé.</p>
+            </span>
+          </span>
+          <span class="risk-help">
+            <button type="button" class="risk-help-trigger" aria-label="Afficher le tableau de risque hémorragique en chirurgie digestive">Tableau risque hémorragique chirurgie</button>
+            <span class="risk-help-popup" role="tooltip">
+              <h4>Classification du risque hémorragique – chirurgie digestive et proctologie</h4>
+              <h5>Faible risque</h5>
+              <p><strong>Chirurgie digestive viscérale :</strong> aucune intervention de chirurgie viscérale programmée n'est classée à faible risque dans le tableau fourni.</p>
+              <p><strong>Gestes proctologiques simples :</strong></p>
+              <ul>
+                <li>Fissurectomie ou sphinctérotomie.</li>
+                <li>Destruction de condylomes.</li>
+                <li>Suppuration anale simple : incision d'abcès ou fistulotomie simple.</li>
+              </ul>
+              <h5>Haut risque</h5>
+              <p><strong>Chirurgie digestive programmée (quasi-totalité) :</strong></p>
+              <ul>
+                <li>Œsophage / estomac : gastrectomie, chirurgie du reflux ou hernie hiatale.</li>
+                <li>Côlon / rectum : colectomie, résection rectale.</li>
+                <li>Vésicule / voies biliaires : cholécystectomie.</li>
+                <li>Obésité : sleeve, bypass, anneau.</li>
+                <li>Paroi : cure de hernie ou d'éventration.</li>
+              </ul>
+              <p><strong>Proctologie :</strong> chirurgie hémorroïdaire, résection de tumeur rectale (voie transanale), fistules anales complexes.</p>
+              <h5>Très haut risque</h5>
+              <ul>
+                <li>Chirurgie hépato-bilio-pancréatique lourde (duodénopancréatectomie céphalique, hépatectomie majeure) avec risque de saignement retardé grave sur fistule pancréatique/biliaire.</li>
+                <li>Transplantation hépatique ou pancréatique.</li>
+                <li>Chirurgie digestive sur cirrhose / hypertension portale (varices, troubles de la coagulation).</li>
+                <li>Chirurgie pariétale complexe (éventration géante avec grands décollements).</li>
+              </ul>
+              <p><strong>Précision :</strong> le tableau fourni ne définit pas de catégorie « très haut risque » proctologique distincte ; il signale toutefois le risque hémorragique majoré de la chirurgie hémorroïdaire sous anticoagulants ou relais HBPM.</p>
+            </span>
+          </span>
+        </div>
         <select id="acProcedure">
           <option value="">Choisir une procédure</option>
-          <option value="endo_faible">Endoscopie à faible risque hémorragique</option>
-          <option value="endo_eleve">Endoscopie à haut risque hémorragique</option>
-          <option value="procto_faible">Procédure proctologique à faible risque</option>
-          <option value="digestive">Chirurgie digestive / HBP / pariétale</option>
-          <option value="tres_eleve">Chirurgie à risque hémorragique très élevé</option>
+          <optgroup label="Procédures endoscopiques">
+            <option value="endo_faible">Endoscopie à faible risque hémorragique</option>
+            <option value="endo_eleve">Endoscopie à haut risque hémorragique</option>
+            <option value="endo_tres_eleve">Endoscopie à très haut risque hémorragique</option>
+          </optgroup>
+          <optgroup label="Chirurgie digestive / proctologique">
+            <option value="digestive_faible">Chirurgie digestive / proctologique à faible risque</option>
+            <option value="digestive_eleve">Chirurgie digestive à haut risque</option>
+            <option value="digestive_tres_eleve">Chirurgie digestive à très haut risque</option>
+          </optgroup>
           <option value="autre">Autre procédure / non précisée</option>
         </select>
       </div>
       <div class="field">
         <label for="acIndication">Indication de l'anticoagulation</label>
-        <select id="acIndication">
+        <select id="acIndication" onchange="actualiserChampsAnticoag()">
           <option value="">Non renseignée</option>
           <option value="valve">Valve mécanique</option>
           <option value="fa_avc">FA + antécédent AVC/AIT</option>
+          <option value="fa_sans_avc">FA sans antécédent d’AVC/AIT/embolie systémique</option>
           <option value="mtev">MTEV</option>
+          <option value="heartmate">Assistance ventriculaire gauche (LVAD / HeartMate 3)</option>
           <option value="autre">Autre / non précisée</option>
         </select>
       </div>
+      <div class="field" id="acHeartmate48hWrap" style="display:none">
+        <label for="acHeartmate48h">Pour HeartMate 3 : anticoagulation curative envisageable dans les 48 h après le geste ?</label>
+        <select id="acHeartmate48h">
+          <option value="">À préciser</option>
+          <option value="oui">Oui</option>
+          <option value="non">Non</option>
+        </select>
+        <p class="hint">Cette information sert uniquement à choisir la stratégie préopératoire du protocole.</p>
+      </div>
     </div>
 
-    <h3 class="section-title">Situations particulières</h3>
-    <div class="check-grid">
-      <label><input type="checkbox" id="acNeuraxial"> Procédure neuraxiale (rachianesthésie / APD)</label>
-      <label><input type="checkbox" id="acOralImpossible"> Voie orale impossible en postopératoire</label>
-      <label><input type="checkbox" id="acDrain"> Drain postopératoire</label>
-      <label><input type="checkbox" id="acRepriseRisque"> Risque élevé de reprise</label>
-      <label><input type="checkbox" id="acEp1m"> EP / TVP proximale récente : moins d'un mois</label>
-      <label><input type="checkbox" id="acEp3m"> EP / TVP proximale récente : moins de trois mois</label>
-      <label><input type="checkbox" id="acAngio6m"> Angioplastie programmée ou antérieure : moins de 6 mois</label>
-      <label><input type="checkbox" id="acSca12m"> SCA : moins de 12 mois</label>
-      <label><input type="checkbox" id="acStent"> Haut risque de thrombose de stent</label>
-      <label><input type="checkbox" id="acBiA"> Bithérapie antiagrégante</label>
-    </div>
-
-    <h3 class="section-title">Thromboprophylaxie postopératoire</h3>
+    <h3 class="section-title">Situations thromboemboliques et coronaires</h3>
     <div class="form-grid">
       <div class="field">
-        <label for="acRisqueChir">Risque lié à l'intervention</label>
-        <select id="acRisqueChir">
-          <option value="">Non renseigné</option>
-          <option value="eleve">Chirurgie à risque élevé</option>
-          <option value="faible">Chirurgie à risque faible</option>
+        <label for="acMtevRecent">EP / TVP proximale récente</label>
+        <select id="acMtevRecent">
+          <option value="aucune">Aucune / non concerné</option>
+          <option value="moins1">Moins d'un mois</option>
+          <option value="1a3">Entre 1 et 3 mois</option>
+        </select>
+        <p class="hint">Moins d'un mois : report. Moins de trois mois : report à discuter.</p>
+      </div>
+      <div class="field">
+        <label for="acAngioplastie">Angioplastie coronaire</label>
+        <select id="acAngioplastie">
+          <option value="aucune">Aucune / non concerné</option>
+          <option value="moins1">Programmée ou réalisée depuis moins d'un mois</option>
+          <option value="1a6">Entre 1 et 6 mois</option>
         </select>
       </div>
       <div class="field">
-        <label for="acPoids">Poids (kg) - facultatif</label>
-        <input id="acPoids" type="number" min="0" step="0.1" placeholder="Ex. : 72">
+        <label for="acSCA">Syndrome coronarien aigu (SCA)</label>
+        <select id="acSCA">
+          <option value="aucun">Aucun / non concerné</option>
+          <option value="moins3">Moins de 3 mois</option>
+          <option value="3a12">Entre 3 et 12 mois</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Autre contexte coronaire</label>
+        <label class="inline-check"><input type="checkbox" id="acStent"> Haut risque de thrombose de stent</label>
       </div>
     </div>
-    <p><strong>Facteurs de risque majeurs</strong></p>
+
+    <h3 class="section-title">Autres situations particulières</h3>
     <div class="check-grid">
-      <label><input type="checkbox" class="acFdrMajor"> Antécédent personnel d'ETEV</label>
-      <label><input type="checkbox" class="acFdrMajor"> Thrombophilie majeure connue</label>
-      <label><input type="checkbox" class="acFdrMajor"> Cancer actif (traitement dans les 6 derniers mois)</label>
-      <label><input type="checkbox" class="acFdrMajor"> IMC ≥ 40 kg/m²</label>
+      <label><input type="checkbox" id="acNeuraxial"> Procédure neuraxiale (rachianesthésie / APD)</label>
+      <label><input type="checkbox" id="acBiA"> Bithérapie antiagrégante</label>
+      <label><input type="checkbox" id="acSurgeryNonDifferable"> Chirurgie non différable (si contexte coronaire récent)</label>
     </div>
-    <p><strong>Facteurs de risque mineurs</strong></p>
+
+    <h3 class="section-title">Compression pneumatique intermittente (CPI) per- et postopératoire</h3>
+    <p class="hint">Renseigner les critères du protocole pour déterminer si la CPI est proposée.</p>
     <div class="check-grid">
-      <label><input type="checkbox" class="acFdrMinor"> Âge ≥ 75 ans</label>
-      <label><input type="checkbox" class="acFdrMinor"> Insuffisance cardiaque ou respiratoire, BPCO</label>
-      <label><input type="checkbox" class="acFdrMinor"> Insuffisance rénale sévère (DFG < 30)</label>
-      <label><input type="checkbox" class="acFdrMinor"> Maladie inflammatoire chronique (MICI, PR, lupus)</label>
-      <label><input type="checkbox" class="acFdrMinor"> Traitement œstrogénique</label>
-      <label><input type="checkbox" class="acFdrMinor"> Grossesse ou post-partum</label>
-      <label><input type="checkbox" class="acFdrMinor"> IMC 30–40 kg/m²</label>
-      <label><input type="checkbox" class="acFdrMinor"> Déficit neurologique < 1 mois</label>
-      <label><input type="checkbox" class="acFdrMinor"> Immobilisation ou alitement postopératoire</label>
-      <label><input type="checkbox" class="acFdrMinor"> Alitement prolongé récent</label>
+      <label><input type="checkbox" id="acCancerSurgery"> Chirurgie carcinologique</label>
+      <label><input type="checkbox" id="acCPIContra"> Contre-indication à la prophylaxie pharmacologique</label>
+      <label><input type="checkbox" id="acFDRVTE"> Antécédent personnel d'ETEV</label>
+      <label><input type="checkbox" id="acFDRThrombo"> Thrombophilie majeure connue</label>
+      <label><input type="checkbox" id="acFDRCancer"> Cancer actif (traitement dans les 6 derniers mois)</label>
+      <label><input type="checkbox" id="acFDRIMC40"> IMC ≥ 40 kg/m²</label>
+      <label><input type="checkbox" id="acFDRAge"> Âge > 75 ans</label>
+      <label><input type="checkbox" id="acFDRCardio"> Insuffisance cardiaque ou respiratoire / BPCO</label>
+      <label><input type="checkbox" id="acFDRRenal"> Insuffisance rénale sévère (DFG < 30 mL/min/1,73 m²)</label>
+      <label><input type="checkbox" id="acFDRInflamm"> Maladie inflammatoire chronique (MICI, PR, lupus)</label>
+      <label><input type="checkbox" id="acFDROestro"> Traitement œstrogénique</label>
+      <label><input type="checkbox" id="acFDRPreg"> Grossesse ou post-partum</label>
+      <label><input type="checkbox" id="acFDRIMC30"> IMC 30–40 kg/m²</label>
+      <label><input type="checkbox" id="acFDRNeuro"> Déficit neurologique < 1 mois</label>
+      <label><input type="checkbox" id="acFDRImmob"> Immobilisation ou alitement post-opératoire</label>
+      <label><input type="checkbox" id="acFDRTravel"> Alitement prolongé récent</label>
     </div>
 
     <button type="button" onclick="genererAnticoag()">Générer la conduite à tenir</button>
@@ -1712,9 +1821,29 @@ function changerModule(module){
   document.getElementById('tabDiabete').classList.toggle('active', diabete);
   document.getElementById('tabAnticoagulants').classList.toggle('active', !diabete);
 }
+function basculerMenuTraitements(){
+  const panel = document.getElementById('acTraitements');
+  const toggle = document.getElementById('acTraitementsToggle');
+  const ouvrir = panel.hidden;
+  panel.hidden = !ouvrir;
+  toggle.setAttribute('aria-expanded', String(ouvrir));
+}
 function actualiserChampsAnticoag(){
-  // Le DFG peut être utile pour les AOD, les HBPM et les situations de relais AVK.
+  const indication = document.getElementById('acIndication').value;
+  const casesTraitements = [...document.querySelectorAll('input[name="acTraitement"]:checked')];
+  const traitements = casesTraitements.map(x => x.value);
+  const libellesTraitements = casesTraitements.map(x => x.parentElement.textContent.trim());
+  const boutonTraitements = document.getElementById('acTraitementsToggle');
+  boutonTraitements.innerHTML = libellesTraitements.length
+    ? `${libellesTraitements.length} traitement${libellesTraitements.length > 1 ? 's' : ''} sélectionné${libellesTraitements.length > 1 ? 's' : ''} <span aria-hidden="true">▾</span>`
+    : 'Choisir un ou plusieurs traitements <span aria-hidden="true">▾</span>';
+  const heartMate = indication === 'heartmate';
+  const presenceAVK = traitements.some(t => ['warfarine','fluindione','acenocoumarol'].includes(t));
+  document.getElementById('acHeartmate48hWrap').style.display = heartMate ? 'block' : 'none';
+  // Le DFG reste disponible pour les AOD, les HBPM et les situations de relais AVK.
   document.getElementById('acDFG').disabled = false;
+  // La question HeartMate n'est pertinente que si un AVK est sélectionné.
+  document.getElementById('acHeartmate48h').disabled = !heartMate || !presenceAVK;
 }
 function acChecked(id){ return document.getElementById(id).checked; }
 function acBlock(title, items, cls=''){
@@ -1722,154 +1851,191 @@ function acBlock(title, items, cls=''){
   return `<div class="result-block ${cls}"><h3>${title}</h3><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
 }
 function genererAnticoag(){
-  const t = document.getElementById('acTraitement').value;
+  const traitements = [...document.querySelectorAll('input[name="acTraitement"]:checked')].map(x => x.value);
   const dfgRaw = document.getElementById('acDFG').value;
   const dfg = dfgRaw === '' ? null : Number(dfgRaw);
   const proc = document.getElementById('acProcedure').value;
   const indication = document.getElementById('acIndication').value;
   const neuraxial = acChecked('acNeuraxial');
-  const oralNo = acChecked('acOralImpossible');
-  const drain = acChecked('acDrain');
-  const repriseRisk = acChecked('acRepriseRisque');
-  const specialPost = oralNo || drain || repriseRisk;
-  const pre = [], post = [], alerts = [], thromb = [];
-  const isAVK = ['warfarine','fluindione','acenocoumarol'].includes(t);
-  const isAOD = ['apixaban','rivaroxaban','edoxaban','dabigatran'].includes(t);
-  const isP2Y12 = ['clopidogrel','ticagrelor','prasugrel'].includes(t);
-  const isAspirin = t === 'aspirine';
-  const bridgeIndication = indication === 'valve' || indication === 'fa_avc' || (indication === 'mtev' && (acChecked('acEp3m') || acChecked('acEp1m')));
-  const majorFdr = document.querySelectorAll('.acFdrMajor:checked').length;
-  const minorFdr = document.querySelectorAll('.acFdrMinor:checked').length;
-  const riskPatient = majorFdr >= 1 || minorFdr >= 2;
+  const mtevRecent = document.getElementById('acMtevRecent').value;
+  const angioplastie = document.getElementById('acAngioplastie').value;
+  const sca = document.getElementById('acSCA').value;
+  const heartMate48h = document.getElementById('acHeartmate48h').value;
+  const pre = [], alerts = [];
+  const bridgeIndication = indication === 'valve' || indication === 'fa_avc' ||
+    (indication === 'mtev' && mtevRecent !== 'aucune');
 
-  if(!t){
+  if(!traitements.length){
     alert('Choisir un traitement avant de générer la conduite à tenir.');
     return;
   }
 
-  if(acChecked('acEp1m')) alerts.push('EP / TVP proximale récente de moins d’un mois : report de l’intervention selon le protocole.');
-  else if(acChecked('acEp3m')) alerts.push('EP / TVP proximale récente de moins de trois mois : report à discuter selon le protocole.');
-  if(acChecked('acAngio6m') || acChecked('acSca12m') || acChecked('acStent')){
-    alerts.push('Contexte coronaire : discuter le report et demander un avis cardiologique selon le niveau de risque thrombotique. Le protocole signale notamment angioplastie < 1 mois, SCA < 3 mois et haut risque de thrombose de stent.');
+  // EP / TVP : une seule sélection évite le double cochage des seuils emboîtés.
+  if(mtevRecent === 'moins1'){
+    alerts.push('EP / TVP proximale de moins d’un mois : report de l’intervention selon le protocole.');
+  } else if(mtevRecent === '1a3'){
+    alerts.push('EP / TVP proximale de 1 à 3 mois : report de l’intervention à discuter selon le protocole.');
   }
+
+  // Contexte coronaire : seuils de discussion du report et seuils de haut risque si chirurgie non différable.
+  const coronaryAlerts = [];
+  if(angioplastie === 'moins1'){
+    coronaryAlerts.push('Angioplastie programmée ou réalisée depuis moins d’un mois : discuter le report ; si chirurgie non différable, le protocole la classe parmi les situations de haut risque thrombotique.');
+  } else if(angioplastie === '1a6'){
+    coronaryAlerts.push('Angioplastie programmée ou réalisée depuis 1 à 6 mois : discuter le report avec avis cardiologique.');
+  }
+  if(sca === 'moins3'){
+    coronaryAlerts.push('SCA de moins de 3 mois : discuter le report ; si chirurgie non différable, le protocole le classe parmi les situations de haut risque thrombotique.');
+  } else if(sca === '3a12'){
+    coronaryAlerts.push('SCA de 3 à 12 mois : discuter le report avec avis cardiologique.');
+  }
+  if(acChecked('acStent')){
+    coronaryAlerts.push('Haut risque de thrombose de stent : avis cardiologique et discussion du report.');
+  }
+  if(coronaryAlerts.length){
+    alerts.push(...coronaryAlerts);
+    if(acChecked('acSurgeryNonDifferable')){
+      alerts.push('Chirurgie déclarée non différable : le contexte coronaire doit être considéré comme à haut risque thrombotique selon le protocole ; avis cardiologique indispensable.');
+    } else {
+      alerts.push('Si la chirurgie ne peut pas être différée, réévaluer le risque thrombotique avec un avis cardiologique.');
+    }
+  }
+
   if(indication === 'fa_avc'){
-    alerts.push('Le protocole signale : FA + AVC < 3 mois = report ; FA + coronaropathie : pas de relais par aspirine seule.');
+    alerts.push('FA + AVC/AIT de moins de 3 mois : report à discuter selon le schéma du protocole. En cas de FA + coronaropathie, pas de relais par aspirine seule.');
   }
 
-  if(isAspirin){
-    pre.push('Aspirine < 200 mg : poursuivie.');
-    if(acChecked('acBiA')) pre.push('En cas de bithérapie, le protocole indique le maintien de l’aspirine ou un relais par aspirine.');
-  }
-  if(isP2Y12){
-    const stop = t === 'prasugrel' ? 'J-7' : 'J-5';
-    pre.push(`${t === 'clopidogrel' ? 'Clopidogrel' : t === 'ticagrelor' ? 'Ticagrélor' : 'Prasugrel'} : dernière prise ${stop}.`);
-    pre.push('Relais par aspirine ou maintien de l’aspirine si bithérapie. Reprise dès l’hémostase obtenue (idéalement < 48 h).');
-    if(neuraxial) pre.push('Si indication d’APD : relais par aspirine 75 mg 5 jours avant (mention « rachianesthésie OK » dans le protocole).');
-  }
+  traitements.forEach(t => {
+      const isAVK = ['warfarine','fluindione','acenocoumarol'].includes(t);
+      const isAOD = ['apixaban','rivaroxaban','edoxaban','dabigatran'].includes(t);
+      const isP2Y12 = ['clopidogrel','ticagrelor','prasugrel'].includes(t);
+      const isAspirin = t === 'aspirine';
+      if(isAspirin){
+      pre.push('Aspirine < 200 mg : poursuivie.');
+      if(acChecked('acBiA') || traitements.some(x => ['clopidogrel','ticagrelor','prasugrel'].includes(x))) pre.push('Bithérapie antiagrégante sélectionnée : le protocole indique le maintien de l’aspirine ou un relais par aspirine.');
+    }
+    if(isP2Y12){
+      const stop = t === 'prasugrel' ? 'J-7' : 'J-5';
+      pre.push(`${t === 'clopidogrel' ? 'Clopidogrel' : t === 'ticagrelor' ? 'Ticagrélor' : 'Prasugrel'} : dernière prise ${stop}.`);
+      pre.push('Relais par aspirine ou maintien de l’aspirine si bithérapie.');
+      if(neuraxial) pre.push('Si indication d’APD : relais par aspirine 75 mg 5 jours avant (mention « rachianesthésie OK » dans le protocole).');
+    }
 
-  if(isAVK){
-    const last = t === 'warfarine' ? 'J-6' : t === 'fluindione' ? 'J-5' : 'J-4';
-    pre.push(`${t === 'warfarine' ? 'Warfarine' : t === 'fluindione' ? 'Fluindione' : 'Acénocoumarol'} : dernière prise ${last}, puis arrêt jusqu’au geste.`);
-    pre.push(`Objectif INR ≤ 1,5 à J0${neuraxial ? ' (≤ 1,2 si procédure neuraxiale)' : ''}.`);
-    pre.push('Si INR > 1,5 à J-1 : vitamine K 2–5 mg per os la veille puis contrôle.');
-    if(bridgeIndication){
-      if(indication === 'valve') pre.push('Relais préopératoire si valve mécanique : énoxaparine, 1re injection le soir de J-3, dernière injection le matin de J-1.');
-      if(indication === 'fa_avc') pre.push('Relais préopératoire si FA + antécédent AVC/AIT : tinzaparine, 1re injection le matin de J-3, dernière injection le matin de J-1.');
-      if(indication === 'mtev') pre.push('Relais préopératoire si MTEV < 3 mois : tinzaparine, 1re injection le matin de J-3, dernière injection le matin de J-1.');
-      if(dfg !== null && dfg < 30){
-        pre.push('DFG < 30 avec indication de relais : HNF IVSE le soir de J-3, arrêt 6 h avant le geste. Alternative si DFGe 15–29 : tinzaparine 175 UI/kg/j ou énoxaparine 100 UI/kg/j (soir J-3 puis soir J-2), selon le protocole.');
+    if(isAVK && indication === 'heartmate'){
+      if(heartMate48h === ''){
+        alerts.push('HeartMate 3 : préciser si l’anticoagulation curative est envisageable dans les 48 h après le geste pour sélectionner la stratégie préopératoire du protocole.');
+      } else if(heartMate48h === 'oui'){
+        pre.push('HeartMate 3 – anticoagulation curative envisageable dans les 48 h : ne pas arrêter l’AVK.');
+        pre.push('Antagonisation temporaire au bloc par CCP seuls, sans vitamine K ; dose selon INR pour un objectif INR < 1,5.');
+      } else {
+        pre.push('HeartMate 3 – anticoagulation curative non envisageable dans les 48 h : arrêt de l’AVK.');
+        pre.push('Relais préopératoire par HBPM curative : énoxaparine, 1re injection le soir de J-3, dernière injection le matin de J-1.');
       }
-      pre.push('Le protocole indique : HBPM > HNF.');
-    } else {
-      pre.push('Le relais HBPM préopératoire est indiqué dans le protocole uniquement pour certaines situations à risque thromboembolique (valve mécanique, FA + AVC/AIT, MTEV < 3 mois).');
+    } else if(isAVK){
+      const risqueFaible = proc === 'endo_faible' || proc === 'digestive_faible';
+      const last = t === 'warfarine' ? 'J-6' : t === 'fluindione' ? 'J-5' : 'J-4';
+      if(indication === 'fa_sans_avc' && risqueFaible){
+        pre.push('FA sans antécédent d’AVC, d’AIT ou d’embolie systémique – procédure à faible risque : poursuivre l’AVK et contrôler l’INR dans la semaine précédant le geste pour vérifier l’absence de surdosage.');
+      } else {
+        pre.push(`${t === 'warfarine' ? 'Warfarine' : t === 'fluindione' ? 'Fluindione' : 'Acénocoumarol'} : dernière prise ${last}, puis arrêt jusqu’au geste.`);
+        pre.push(`Objectif INR ≤ 1,5 à J0${neuraxial ? ' (≤ 1,2 si procédure neuraxiale)' : ''}.`);
+        pre.push('Si INR > 1,5 à J-1 : vitamine K 2–5 mg per os la veille puis contrôle.');
+      }
+      if(bridgeIndication){
+        if(indication === 'valve') pre.push('Relais préopératoire si valve mécanique : énoxaparine, 1re injection le soir de J-3, dernière injection le matin de J-1.');
+        if(indication === 'fa_avc') pre.push('Relais préopératoire si FA + antécédent AVC/AIT : tinzaparine, 1re injection le matin de J-3, dernière injection le matin de J-1.');
+        if(indication === 'mtev') pre.push('Relais préopératoire si MTEV < 3 mois : tinzaparine, 1re injection le matin de J-3, dernière injection le matin de J-1.');
+        if(dfg !== null && dfg < 30){
+          pre.push('DFG < 30 avec indication de relais : HNF IVSE le soir de J-3, arrêt 6 h avant le geste. Alternative si DFGe 15–29 : tinzaparine 175 UI/kg/j ou énoxaparine 100 UI/kg/j (soir J-3 puis soir J-2), selon le protocole.');
+        }
+        pre.push('Le protocole indique : HBPM > HNF.');
+      } else if(indication === 'fa_sans_avc') {
+        pre.push('FA sans antécédent d’AVC, d’AIT ou d’embolie systémique : aucun relais héparinique préopératoire indiqué.');
+        if(proc !== 'endo_faible' && proc !== 'digestive_faible'){
+          pre.push('Après le geste à risque hémorragique élevé : reprendre l’AVK dans les 24 premières heures, à la posologie habituelle, sans dose de charge et sans relais héparinique à dose curative.');
+        }
+      } else {
+        pre.push('Le relais HBPM préopératoire est indiqué dans le protocole uniquement pour certaines situations à risque thromboembolique (valve mécanique, FA + AVC/AIT, MTEV < 3 mois).');
+      }
+    } else if(indication === 'heartmate' && !isAVK){
+      alerts.push('La situation HeartMate 3 est décrite dans le protocole pour un traitement par AVK ; aucun schéma spécifique n’est déduit ici pour un autre traitement.');
     }
-    const exceptions = indication === 'valve' || indication === 'mtev' || specialPost;
-    if(exceptions){
-      post.push('Situation d’exception AVK : reprise d’HBPM curative à 48–72 h et reprise AVK différée ; arrêt de l’HBPM dès INR ≥ 2. Thromboprophylaxie dans l’intervalle.');
-    } else {
-      post.push('Reprise AVK dans les 24 h, à dose habituelle, sans dose de charge.');
-    }
-    post.push('Le protocole précise une reprise AVK dans les 24 h car le délai d’atteinte d’une anticoagulation curative est > 48 h.');
-    if(dfg !== null) post.push('Insuffisance rénale : selon le protocole, elle ne modifie pas les délais d’arrêt et de reprise des AVK.');
-  }
 
-  if(isAOD){
-    if(dfg === null){
-      alerts.push('DFG nécessaire pour déterminer le dernier jour de prise d’un AOD dans le protocole.');
-    } else if(t === 'dabigatran' && dfg < 30){
-      alerts.push('Dabigatran : DFG < 30 mL/min, traitement indiqué comme non recommandé dans le protocole. Vérification médicale nécessaire.');
-    } else {
-      let last;
-      if(neuraxial) last = 'J-5';
-      else if(t === 'dabigatran') last = dfg >= 50 ? 'J-3' : 'J-5';
-      else last = dfg >= 30 ? 'J-3' : 'J-5';
-      pre.push(`${t === 'apixaban' ? 'Apixaban' : t === 'rivaroxaban' ? 'Rivaroxaban' : t === 'edoxaban' ? 'Edoxaban' : 'Dabigatran'} : dernière prise ${last} selon le DFG${neuraxial ? ' (procédure neuraxiale : dernière prise J-5)' : ''}.`);
+    if(isAOD){
+      const risqueFaible = proc === 'endo_faible' || proc === 'digestive_faible';
+      if(indication === 'fa_sans_avc' && risqueFaible){
+        pre.push('FA sans antécédent d’AVC, d’AIT ou d’embolie systémique sous AOD – procédure à faible risque : sauter les prises de la veille au soir et du matin du geste ; reprendre l’AOD à la posologie habituelle au moins 6 heures après la fin du geste.');
+      } else if(dfg === null){
+        alerts.push('DFG nécessaire pour déterminer le dernier jour de prise d’un AOD dans le protocole.');
+      } else if(t === 'dabigatran' && dfg < 30){
+        alerts.push('Dabigatran : DFG < 30 mL/min, traitement indiqué comme non recommandé dans le protocole. Vérification médicale nécessaire.');
+      } else {
+        let last;
+        if(neuraxial) last = 'J-5';
+        else if(t === 'dabigatran') last = dfg >= 50 ? 'J-3' : 'J-5';
+        else last = dfg >= 30 ? 'J-3' : 'J-5';
+        pre.push(`${t === 'apixaban' ? 'Apixaban' : t === 'rivaroxaban' ? 'Rivaroxaban' : t === 'edoxaban' ? 'Edoxaban' : 'Dabigatran'} : dernière prise ${last} selon le DFG${neuraxial ? ' (procédure neuraxiale : dernière prise J-5)' : ''}.`);
+      }
+      pre.push('Pas de relais héparinique préopératoire.');
+      if(indication === 'fa_sans_avc' && !risqueFaible){
+        pre.push('FA sans antécédent d’AVC, d’AIT ou d’embolie systémique sous AOD : après un geste à risque hémorragique élevé, reprise de l’AOD à la posologie habituelle, idéalement entre 48 et 72 heures, sans relais héparinique à dose curative.');
+      }
+      pre.push('En cas de doute : dosage de la concentration résiduelle (objectif < 30 ng/mL).');
+      if(dfg !== null) pre.push('Vérifier que la posologie de l’AOD est adaptée au DFG.');
     }
-    pre.push('Pas de relais héparinique préopératoire.');
-    pre.push('En cas de doute : dosage de la concentration résiduelle (objectif < 30 ng/mL).');
-    post.push('Reprise de l’AOD à 48–72 h, à dose habituelle.');
-    if(specialPost) post.push('Si voie orale impossible, drain ou risque élevé de reprise : HBPM curative à 48–72 h et reprise différée de l’AOD ; thromboprophylaxie dans l’intervalle.');
-    if(dfg !== null) pre.push('Vérifier que la posologie de l’AOD est adaptée au DFG.');
-  }
 
-  if(t === 'hbpm'){
-    pre.push('Le protocole contient des schémas de relais préopératoire HBPM/HNF dans certaines indications, mais ne permet pas de déduire une conduite individuelle sans préciser la molécule, la dose et l’indication.');
-    alerts.push('Préciser la molécule, la dose et l’indication de l’HBPM/HNF ; le formulaire ne calcule pas de schéma personnalisé pour ce traitement.');
-  }
-  if(t === 'plusieurs'){
-    alerts.push('Association de plusieurs traitements : analyser chaque molécule séparément et demander un avis spécialisé si nécessaire. Sélectionner un traitement à la fois pour obtenir son schéma dédié.');
-  }
+    if(t === 'hbpm'){
+      pre.push('Le protocole contient des schémas de relais préopératoire HBPM/HNF dans certaines indications, mais ne permet pas de déduire une conduite individuelle sans préciser la molécule, la dose et l’indication.');
+      alerts.push('Préciser la molécule, la dose et l’indication de l’HBPM/HNF ; le formulaire ne calcule pas de schéma personnalisé pour ce traitement.');
+    }
+  });
+  const preUniques = [...new Set(pre)];
+  pre.length = 0;
+  pre.push(...preUniques);
 
   if(proc === 'endo_faible'){
     pre.push('Endoscopie à faible risque : antiagrégants poursuivis (y compris bithérapie) ; AVK poursuivis ; AOD : pas de prise la veille au soir ni le matin de l’intervention.');
   } else if(proc === 'endo_eleve'){
-    pre.push('Endoscopie à haut risque : appliquer le schéma d’arrêt correspondant au traitement (page 1 du protocole).');
-  } else if(proc === 'procto_faible'){
-    pre.push('Procédure proctologique à faible risque : antiagrégants poursuivis (y compris bithérapie) ; AVK poursuivis ; AOD : pas de prise la veille au soir ni le matin de l’intervention.');
-  } else if(proc === 'digestive'){
-    pre.push('Chirurgie digestive / HBP / pariétale : risque hémorragique élevé, arrêt selon le schéma du traitement. Exception : procédures proctologiques à faible risque.');
-  } else if(proc === 'tres_eleve'){
-    post.push('Chirurgie à risque hémorragique très élevé : reprise de l’anticoagulation curative > 72 h préférable.');
+    pre.push('Endoscopie à haut risque hémorragique : appliquer le schéma d’arrêt correspondant au traitement (classification endoscopique affichée à côté du champ).');
+  } else if(proc === 'endo_tres_eleve'){
+    pre.push('Endoscopie à très haut risque hémorragique (notamment ampullectomie, ESD étendue ou drainage de collection pancréatique) : appliquer le schéma d’arrêt correspondant au traitement et valider la stratégie avec l’endoscopiste et l’anesthésiste.');
+  } else if(proc === 'digestive_faible'){
+    pre.push('Risque faible : réservé aux gestes proctologiques simples listés dans le tableau. Le tableau fourni ne classe aucune chirurgie digestive viscérale programmée en faible risque. Antiagrégants et AVK poursuivis ; pour les AOD, pas de prise la veille au soir ni le matin de l’intervention selon le schéma endoscopique/proctologique de faible risque du protocole.');
+  } else if(proc === 'digestive_eleve'){
+    pre.push('Chirurgie digestive programmée ou chirurgie proctologique à haut risque : risque hémorragique élevé ; appliquer le schéma d’arrêt correspondant au traitement.');
+  } else if(proc === 'digestive_tres_eleve'){
+    pre.push('Chirurgie digestive à très haut risque (situations critiques listées dans le tableau) : appliquer le schéma d’arrêt correspondant au traitement et discuter la stratégie avec les équipes chirurgicale, anesthésique et spécialisée.');
   } else if(proc === 'autre'){
     alerts.push('Procédure non détaillée dans le formulaire : se reporter au protocole complet et appliquer le schéma adapté au geste.');
   }
 
-  if(majorFdr > 0) thromb.push(`${majorFdr} facteur(s) de risque majeur(s) patient sélectionné(s).`);
-  if(minorFdr > 0) thromb.push(`${minorFdr} facteur(s) de risque mineur(s) patient sélectionné(s).`);
-  const surgeryHigh = document.getElementById('acRisqueChir').value === 'eleve';
-  const surgeryLow = document.getElementById('acRisqueChir').value === 'faible';
-  if(surgeryHigh){
-    thromb.push('Chirurgie à risque élevé : HBPM indiquée dans l’algorithme du protocole.');
-    thromb.push(riskPatient ? 'Risque thromboembolique patient élevé (≥ 1 FDR majeur ou plusieurs FDR mineurs) : première injection H6–H12, le soir même.' : 'Sans FDR patient majeur ni plusieurs FDR mineurs : première injection H12–H24, le lendemain matin.');
-  } else if(surgeryLow){
-    if(riskPatient){
-      thromb.push('Chirurgie à risque faible avec ≥ 1 FDR majeur ou plusieurs FDR mineurs : HBPM indiquée, première injection H12–H24.');
-    } else {
-      thromb.push('Chirurgie à risque faible sans facteur patient majeur ni cumul de facteurs mineurs : pas de thromboprophylaxie systématique.');
-    }
-    thromb.push('Le protocole cite aussi chirurgie prolongée ou complication postopératoire comme situations pouvant faire indiquer une thromboprophylaxie.');
+  // CPI : critères repris du schéma de thromboprophylaxie fourni.
+  const facteursPatient = [
+    'acFDRVTE','acFDRThrombo','acFDRCancer','acFDRIMC40','acFDRAge',
+    'acFDRCardio','acFDRRenal','acFDRInflamm','acFDROestro','acFDRPreg',
+    'acFDRIMC30','acFDRNeuro','acFDRImmob','acFDRTravel'
+  ].some(acChecked);
+  const cpiIndiquee = acChecked('acCPIContra') || (acChecked('acCancerSurgery') && facteursPatient);
+  let cpiItems = [];
+  if(cpiIndiquee){
+    cpiItems.push('CPI proposée en per- et postopératoire selon le protocole : contre-indication à la prophylaxie pharmacologique ou chirurgie carcinologique associée à au moins un facteur de risque patient renseigné.');
+  } else if(acChecked('acCancerSurgery') && !facteursPatient){
+    cpiItems.push('CPI non automatiquement retenue par les critères renseignés : chirurgie carcinologique cochée, mais aucun facteur de risque patient n’est sélectionné. Réévaluer les facteurs de risque.');
+  } else if(facteursPatient && !acChecked('acCancerSurgery') && !acChecked('acCPIContra')){
+    cpiItems.push('Les facteurs de risque patient sont renseignés, mais le critère « chirurgie carcinologique + facteurs de risque » ou la contre-indication à la prophylaxie pharmacologique n’est pas rempli dans les éléments sélectionnés : le protocole ne permet pas de conclure à une indication de CPI sur ces seules données.');
   } else {
-    thromb.push('Renseigner le risque lié à l’intervention pour appliquer l’algorithme de thromboprophylaxie.');
+    cpiItems.push('Aucun des critères d’indication de CPI visibles dans le protocole n’est renseigné. La CPI n’est pas déclenchée par le formulaire.');
   }
-  if(dfg !== null && dfg >= 15 && dfg < 30){
-    thromb.push('DFG 15–29 : thromboprophylaxie postopératoire indiquée dans le protocole : tinzaparine 4 500 UI/j ou énoxaparine 2 000 UI/j.');
-  } else if(dfg !== null && dfg < 15){
-    thromb.push('DFG < 15 : héparine calcique SC 5 000 UI × 2/j selon le protocole.');
-  }
-  const poids = Number(document.getElementById('acPoids').value);
-  if(poids > 0 && poids >= 100) thromb.push('Poids ≥ 100 kg : le protocole mentionne énoxaparine 4 000 UI × 2/j si IMC ≥ 40 ; si poids ≥ 150 kg : 6 000 UI × 2/j.');
-  if(neuraxial && (dfg === null || dfg > 30)) thromb.push('ALR neuraxiale : délai impératif de 12 h pour HBPM prophylactique si DFG > 30.');
-  thromb.push('Pas de contentions élastiques quel que soit le risque. Compression pneumatique intermittente per- et postopératoire proposée si très haut risque (chirurgie carcinologique + FDR patient) ou contre-indication à la prophylaxie pharmacologique.');
 
-  let htmlOut = `<div class="print-zone"><h2>Conduite à tenir – gestion anticoagulants</h2>
-    <p><strong>Traitement :</strong> ${document.getElementById('acTraitement').selectedOptions[0].text}</p>
+  let htmlOut = `<div class="print-zone"><h2>Conduite préopératoire – gestion des anticoagulants</h2>
+    <p><strong>Traitement(s) :</strong> ${[...document.querySelectorAll('input[name="acTraitement"]:checked')].map(x => x.parentElement.textContent.trim()).join(' ; ')}</p>
+    <p><strong>Indication :</strong> ${document.getElementById('acIndication').selectedOptions[0].text}</p>
     <p><strong>DFG :</strong> ${dfg === null ? 'Non renseigné' : dfg + ' mL/min/1,73 m²'}</p>
     <p><strong>Intervention :</strong> ${document.getElementById('acProcedure').selectedOptions[0].text}</p>`;
   htmlOut += acBlock('Conduite préopératoire', pre);
-  htmlOut += acBlock('Reprise postopératoire', post);
-  htmlOut += acBlock('Thromboprophylaxie veineuse postopératoire', thromb);
+  htmlOut += acBlock('Compression pneumatique intermittente per- et postopératoire', cpiItems, cpiIndiquee ? '' : 'warning');
   htmlOut += acBlock('Points de vigilance / informations manquantes', alerts, 'warning');
-  htmlOut += `<div class="source-note"><strong>Source unique :</strong> protocole « Gestion des traitements anticoagulants et antiplaquettaires » fourni dans cette conversation (version TEST, Anesthésie-Réanimation Timone 1, secteur digestif). Ce formulaire restitue les éléments lisibles de ce document ; il ne remplace pas la vérification du protocole complet ni la validation médicale. Les situations non explicitement couvertes ne sont pas extrapolées.</div></div>`;
+  htmlOut += `<div class="source-note"><strong>Source unique :</strong> protocole « Gestion des traitements anticoagulants et antiplaquettaires » fourni dans cette conversation (version TEST, Anesthésie-Réanimation Timone 1, secteur digestif). Les seuils EP/TVP et coronaires sont regroupés dans le formulaire sans modifier les seuils du document. La situation HeartMate 3 reprend uniquement les consignes préopératoires nécessaires à l’algorithme. La CPI est conservée per- et postopératoire selon les critères du protocole. Les modalités générales de reprise anticoagulante et la thromboprophylaxie pharmacologique postopératoires restent exclues. Les situations non explicitement couvertes ne sont pas extrapolées.</div></div>`;
   const target = document.getElementById('resultatAnticoag');
   target.innerHTML = htmlOut;
   target.style.display = 'block';
